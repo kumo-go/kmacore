@@ -59,4 +59,6 @@ type Server struct {
 
 	// Application identity (static log fields: node, app_id, env)
 	App App `mapstructure:"app" json:"app" yaml:"app"`
+
+	AppKey string `mapstructure:"app-key" json:"app-key" yaml:"app-key"`
 }

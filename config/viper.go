@@ -143,3 +143,21 @@ func Serialize(path string, conf *Server) status.Status {
 
 	return status.OkStatus()
 }
+
+func CreateDefaultConf(path string) status.Status {
+	if path == "" {
+		return status.InvalidArgumentErrorf("configuration path is empty")
+	}
+
+	_, err := os.Stat(path)
+	if err == nil {
+		return status.OkStatus()
+	}
+
+	if !errors.Is(err, os.ErrNotExist) {
+		return status.InternalErrorf("check configuration file %q: %v", path, err)
+	}
+
+	conf := Server{}
+	return Serialize(path, &conf)
+}

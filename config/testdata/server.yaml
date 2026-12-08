@@ -1,0 +1,292 @@
+aliyun-oss:
+  endpoint: oss-cn-shanghai.aliyuncs.com
+  access-key-id: test-access-key-id
+  access-key-secret: test-access-key-secret
+  bucket-name: test-kumo-bucket
+  bucket-url: https://test-kumo-bucket.oss-cn-shanghai.aliyuncs.com
+  base-path: uploads
+app:
+  node: test-node
+  app-id: kmadmin-test
+  env: test
+autocode:
+  web: web/src
+  root: /tmp/kmadmin-test
+  server: server
+  module: github.com/kumo-group/kmadmin
+  ai-path: /tmp/kmadmin-test/ai
+aws-s3:
+  bucket: test-kumo-bucket
+  region: ap-shanghai
+  endpoint: https://s3.ap-shanghai.amazonaws.com
+  secret-id: test-secret-id
+  secret-key: test-secret-key
+  base-url: https://cdn.example.test
+  path-prefix: test/uploads
+  s3-force-path-style: false
+  disable-ssl: false
+cloudflare-r2:
+  bucket: test-r2-bucket
+  base-url: https://cdn.example.test
+  path: uploads
+  account-id: test-account-id
+  access-key-id: test-r2-access-key
+  secret-access-key: test-r2-secret-key
+cors:
+  mode: strict-whitelist
+  whitelist:
+    - allow-origin: https://admin.example.test
+      allow-methods: POST, GET
+      allow-headers: Content-Type, Authorization, Token
+      expose-headers: Content-Length, Content-Type
+      allow-credentials: true
+    - allow-origin: https://app.example.test
+      allow-methods: GET, POST
+      allow-headers: content-type
+      expose-headers: Content-Length
+      allow-credentials: false
+db-list:
+  - type: mysql
+    alias-name: primary
+    prefix: test_
+    port: "3306"
+    config: charset=utf8mb4&parseTime=True
+    db-name: kmadmin_test
+    username: test_user
+    password: test_password
+    path: ""
+    engine: InnoDB
+    log-mode: error
+    max-idle-conns: 10
+    max-open-conns: 50
+    conn-max-lifetime: 300
+    singular: false
+    disable: false
+disk-list:
+  - mount-point: /data
+  - mount-point: /var/log
+dm:
+  prefix: test_
+  port: "5236"
+  config: autoCommit=true
+  db-name: kmadmin_test
+  username: test_user
+  password: test_password
+  path: ""
+  engine: dm
+  log-mode: error
+  max-idle-conns: 10
+  max-open-conns: 50
+  conn-max-lifetime: 300
+  singular: false
+email:
+  to: test@example.test
+  from: noreply@example.test
+  host: smtp.example.test
+  secret: test-smtp-secret
+  nickname: KMA Test
+  port: 465
+  is-ssl: true
+  is-loginauth: false
+hua-wei-obs:
+  path: test/uploads
+  bucket: test-obs-bucket
+  endpoint: obs.cn-east-3.myhuaweicloud.com
+  access-key: test-obs-access-key
+  secret-key: test-obs-secret-key
+jwt:
+  signing-key: test-signing-key-0123456789abcdef
+  expires-time: 7d
+  buffer-time: 1d
+  issuer: kmadmin-test
+kingbase:
+  prefix: test_
+  port: "54321"
+  config: sslmode=disable
+  db-name: kmadmin_test
+  username: test_user
+  password: test_password
+  path: ""
+  engine: kingbase
+  log-mode: error
+  max-idle-conns: 10
+  max-open-conns: 50
+  conn-max-lifetime: 300
+  singular: false
+local:
+  path: uploads/file
+  store-path: /tmp/kmadmin-test/uploads
+mcp:
+  name: KMA_MCP_TEST
+  version: v1.0.0
+  path: /mcp
+  addr: 8889
+  base_url: http://127.0.0.1:8889
+  upstream_base_url: http://127.0.0.1:9000
+  auth_header: X-Test-Token
+  request_timeout: 30
+media:
+  chunk-dir: /tmp/kmadmin-test/chunks
+  max-file-size: 104857600
+  session-ttl: 3600
+minio:
+  endpoint: 127.0.0.1:9000
+  access-key-id: test-minio-access
+  access-key-secret: test-minio-secret
+  bucket-name: test-minio-bucket
+  use-ssl: false
+  base-path: uploads
+  bucket-url: http://127.0.0.1:9000/test-minio-bucket
+mongo:
+  coll: test_collection
+  options: retryWrites=true
+  database: kmadmin_test
+  username: test_user
+  password: test_password
+  auth-source: admin
+  min-pool-size: 1
+  max-pool-size: 20
+  socket-timeout-ms: 5000
+  connect-timeout-ms: 3000
+  is-zap: false
+  hosts:
+    - host: 127.0.0.1
+      port: "27017"
+mssql:
+  prefix: test_
+  port: "1433"
+  config: encrypt=disable
+  db-name: kmadmin_test
+  username: test_user
+  password: test_password
+  path: ""
+  engine: sqlserver
+  log-mode: error
+  max-idle-conns: 10
+  max-open-conns: 50
+  conn-max-lifetime: 300
+  singular: false
+mysql:
+  prefix: test_
+  port: "3306"
+  config: charset=utf8mb4&parseTime=True
+  db-name: kmadmin_test
+  username: test_user
+  password: test_password
+  path: ""
+  engine: InnoDB
+  log-mode: error
+  max-idle-conns: 10
+  max-open-conns: 50
+  conn-max-lifetime: 300
+  singular: false
+oracle:
+  prefix: test_
+  port: "1521"
+  config: SERVICE_NAME=kmadmin_test
+  db-name: kmadmin_test
+  username: test_user
+  password: test_password
+  path: ""
+  engine: oracle
+  log-mode: error
+  max-idle-conns: 10
+  max-open-conns: 50
+  conn-max-lifetime: 300
+  singular: false
+pgsql:
+  prefix: test_
+  port: "5432"
+  config: sslmode=disable
+  db-name: kmadmin_test
+  username: test_user
+  password: test_password
+  path: ""
+  engine: postgres
+  log-mode: error
+  max-idle-conns: 10
+  max-open-conns: 50
+  conn-max-lifetime: 300
+  singular: false
+qiniu:
+  zone: ZoneHuaDong
+  bucket: test-qiniu-bucket
+  img-path: https://cdn.example.test
+  access-key: test-qiniu-access-key
+  secret-key: test-qiniu-secret-key
+  use-https: true
+  use-cdn-domains: true
+redis:
+  name: primary
+  addr: 127.0.0.1:6379
+  username: test_user
+  password: test_password
+  db: 1
+  useCluster: false
+  clusterAddrs:
+    - 127.0.0.1:7000
+    - 127.0.0.1:7001
+    - 127.0.0.1:7002
+redis-list:
+  - name: cache
+    addr: 127.0.0.1:6379
+    username: test_user
+    password: test_password
+    db: 2
+    useCluster: false
+    clusterAddrs:
+      - 127.0.0.1:7000
+      - 127.0.0.1:7001
+      - 127.0.0.1:7002
+sqlite:
+  prefix: test_
+  port: ""
+  config: ""
+  db-name: kmadmin_test
+  username: ""
+  password: ""
+  path: /tmp/kmadmin-test/sqlite.db
+  engine: sqlite
+  log-mode: error
+  max-idle-conns: 10
+  max-open-conns: 50
+  conn-max-lifetime: 300
+  singular: false
+system:
+  db-type: mysql
+  oss-type: local
+  router-prefix: /api
+  addr: 8888
+  iplimit-count: 15000
+  iplimit-time: 3600
+  use-multipoint: false
+  use-redis: true
+  use-mongo: false
+  use-strict-auth: true
+  disable-auto-migrate: false
+tencent-cos:
+  bucket: test-cos-bucket
+  region: ap-shanghai
+  secret-id: test-cos-secret-id
+  secret-key: test-cos-secret-key
+  base-url: https://cdn.example.test
+  path-prefix: test/uploads
+zap:
+  level: info
+  prefix: '[kmadmin-test]'
+  format: console
+  director: /tmp/kmadmin-test/log
+  encode-level: LowercaseColorLevelEncoder
+  stacktrace-key: stacktrace
+  show-line: true
+  log-in-console: false
+  retention-day: 7
+  access-req-body: true
+  access-resp-data: true
+  access-req-headers: true
+  access-log-max-bytes: 2048
+  file-only-modules:
+    - http
+    - sql
+app-key: "your-kumo-api-key"
+

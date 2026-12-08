@@ -3,7 +3,7 @@ package media
 import (
 	"time"
 
-	"github.com/kumo-group/kmadmin/model/common"
+	"github.com/kumo-go/kmacore/model/common"
 )
 
 type AttachmentCategorySearch struct {

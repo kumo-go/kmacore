@@ -6,9 +6,9 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/kumo-group/kmadmin/core/global"
-	"github.com/kumo-group/kmadmin/internal/testutil"
-	"github.com/kumo-group/kmadmin/model/media"
+	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/media"
+	"github.com/kumo-go/kmacore/utils/testutil"
 )
 
 func testDB(t *testing.T) {

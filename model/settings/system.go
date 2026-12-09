@@ -1,4 +1,4 @@
-package setting
+package settings
 
 import (
 	"github.com/kumo-go/kmacore/config"

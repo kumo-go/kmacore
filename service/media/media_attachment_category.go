@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/kumo-group/kmadmin/core/global"
-	"github.com/kumo-group/kmadmin/model/media"
+	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/media"
 	"gorm.io/gorm"
 )
 

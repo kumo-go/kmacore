@@ -1,5 +1,5 @@
 // 自动生成模板SysParams
-package setting
+package settings
 
 import "github.com/kumo-go/kmacore/kgorm"
 

@@ -3,9 +3,9 @@ package example
 import (
 	"context"
 
-	"github.com/kumo-group/kmadmin/core/global"
-	"github.com/kumo-group/kmadmin/model/common"
-	"github.com/kumo-group/kmadmin/model/example"
+	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/example"
 )
 
 type CustomerService struct{}

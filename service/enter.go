@@ -1,9 +1,9 @@
 package service
 
 import (
-	"github.com/kumo-group/kmadmin/service/example"
-	"github.com/kumo-group/kmadmin/service/media"
-	"github.com/kumo-group/kmadmin/service/system"
+	"github.com/kumo-go/kmacore/service/example"
+	"github.com/kumo-go/kmacore/service/media"
+	"github.com/kumo-go/kmacore/service/system"
 )
 
 var ServiceGroupApp = new(ServiceGroup)

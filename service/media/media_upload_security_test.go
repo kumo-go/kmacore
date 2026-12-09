@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kumo-group/kmadmin/core/global"
-	"github.com/kumo-group/kmadmin/model/media"
-	model "github.com/kumo-group/kmadmin/model/media"
-	"github.com/kumo-group/kmadmin/utils/upload"
+	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/media"
+	model "github.com/kumo-go/kmacore/model/media"
+	"github.com/kumo-go/kmacore/utils/upload"
 )
 
 func TestUploadFileRejectsActiveContentBeforeStorage(t *testing.T) {

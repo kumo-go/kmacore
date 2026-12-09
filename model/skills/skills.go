@@ -1,4 +1,4 @@
-package skill
+package skills
 
 type SkillMeta struct {
 	Name         string `json:"name" yaml:"name"`

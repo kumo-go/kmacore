@@ -13,7 +13,7 @@ autocode:
   web: web/src
   root: /tmp/kmadmin-test
   server: server
-  module: github.com/kumo-group/kmadmin
+  module: github.com/kumo-go/kmacore
   ai-path: /tmp/kmadmin-test/ai
 aws-s3:
   bucket: test-kumo-bucket

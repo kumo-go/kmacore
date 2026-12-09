@@ -6,12 +6,12 @@ import (
 	"mime/multipart"
 	"strings"
 
+	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/media"
+	pgorm "github.com/kumo-go/kmacore/pkg/gorm"
+	"github.com/kumo-go/kmacore/utils/upload"
 	"github.com/kumo-go/kutils/fileutil"
 	"github.com/kumo-go/kutils/hashutil"
-	"github.com/kumo-group/kmadmin/core/global"
-	"github.com/kumo-group/kmadmin/model/media"
-	pgorm "github.com/kumo-group/kmadmin/pkg/gorm"
-	"github.com/kumo-group/kmadmin/utils/upload"
 	"gorm.io/gorm"
 )
 

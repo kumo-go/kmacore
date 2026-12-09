@@ -1,4 +1,4 @@
-package skill
+package skills
 
 type SkillToolRequest struct {
 	Tool string `json:"tool"`

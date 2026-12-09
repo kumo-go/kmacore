@@ -29,7 +29,7 @@ func TestPackageModuleEnter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageRouterModuleEnter,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "router", "example", "enter.go"),
-				ImportPath:  `api "github.com/kumo-group/kmadmin/api/v1"`,
+				ImportPath:  `api "github.com/kumo-go/kmacore/api/v1"`,
 				StructName:  "FileUploadAndDownloadRouter",
 				AppName:     "ApiGroupApp",
 				GroupName:   "ExampleApiGroup",
@@ -44,7 +44,7 @@ func TestPackageModuleEnter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageApiModuleEnter,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "api", "v1", "example", "enter.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/service"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/service"`,
 				StructName:  "FileUploadAndDownloadApi",
 				AppName:     "ServiceGroupApp",
 				GroupName:   "ExampleServiceGroup",
@@ -118,7 +118,7 @@ func TestPackageModuleEnter_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageRouterModuleEnter,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "router", "example", "enter.go"),
-				ImportPath:  `api "github.com/kumo-group/kmadmin/api/v1"`,
+				ImportPath:  `api "github.com/kumo-go/kmacore/api/v1"`,
 				StructName:  "FileUploadAndDownloadRouter",
 				AppName:     "ApiGroupApp",
 				GroupName:   "ExampleApiGroup",
@@ -133,7 +133,7 @@ func TestPackageModuleEnter_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageApiModuleEnter,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "api", "v1", "example", "enter.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/service"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/service"`,
 				StructName:  "FileUploadAndDownloadApi",
 				AppName:     "ServiceGroupApp",
 				GroupName:   "ExampleServiceGroup",

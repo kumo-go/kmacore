@@ -26,7 +26,7 @@ func TestPackageEnter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:              TypePackageApiEnter,
 				Path:              filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "api", "v1", "enter.go"),
-				ImportPath:        `"github.com/kumo-group/kmadmin/api/v1/example"`,
+				ImportPath:        `"github.com/kumo-go/kmacore/api/v1/example"`,
 				StructName:        "ExampleApiGroup",
 				PackageName:       "example",
 				PackageStructName: "ApiGroup",
@@ -38,7 +38,7 @@ func TestPackageEnter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:              TypePackageRouterEnter,
 				Path:              filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "router", "enter.go"),
-				ImportPath:        `"github.com/kumo-group/kmadmin/router/example"`,
+				ImportPath:        `"github.com/kumo-go/kmacore/router/example"`,
 				StructName:        "Example",
 				PackageName:       "example",
 				PackageStructName: "RouterGroup",
@@ -50,7 +50,7 @@ func TestPackageEnter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:              TypePackageServiceEnter,
 				Path:              filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "service", "enter.go"),
-				ImportPath:        `"github.com/kumo-group/kmadmin/service/example"`,
+				ImportPath:        `"github.com/kumo-go/kmacore/service/example"`,
 				StructName:        "ExampleServiceGroup",
 				PackageName:       "example",
 				PackageStructName: "ServiceGroup",
@@ -100,7 +100,7 @@ func TestPackageEnter_Injection(t *testing.T) {
 			fields: fields{
 				Type:              TypePackageApiEnter,
 				Path:              filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "api", "v1", "enter.go"),
-				ImportPath:        `"github.com/kumo-group/kmadmin/api/v1/example"`,
+				ImportPath:        `"github.com/kumo-go/kmacore/api/v1/example"`,
 				StructName:        "ExampleApiGroup",
 				PackageName:       "example",
 				PackageStructName: "ApiGroup",
@@ -111,7 +111,7 @@ func TestPackageEnter_Injection(t *testing.T) {
 			fields: fields{
 				Type:              TypePackageRouterEnter,
 				Path:              filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "router", "enter.go"),
-				ImportPath:        `"github.com/kumo-group/kmadmin/router/example"`,
+				ImportPath:        `"github.com/kumo-go/kmacore/router/example"`,
 				StructName:        "Example",
 				PackageName:       "example",
 				PackageStructName: "RouterGroup",
@@ -123,7 +123,7 @@ func TestPackageEnter_Injection(t *testing.T) {
 			fields: fields{
 				Type:              TypePackageServiceEnter,
 				Path:              filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "service", "enter.go"),
-				ImportPath:        `"github.com/kumo-group/kmadmin/service/example"`,
+				ImportPath:        `"github.com/kumo-go/kmacore/service/example"`,
 				StructName:        "ExampleServiceGroup",
 				PackageName:       "example",
 				PackageStructName: "ServiceGroup",

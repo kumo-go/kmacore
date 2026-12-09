@@ -12,7 +12,7 @@ import (
 
 // AddRegisterTablesAst 自动为 gorm.go 注册一个自动迁移
 func AddRegisterTablesAst(path, funcName, pk, varName, dbName, model string) {
-	modelPk := fmt.Sprintf("github.com/kumo-group/kmadmin/model/%s", pk)
+	modelPk := fmt.Sprintf("github.com/kumo-go/kmacore/model/%s", pk)
 	src, err := os.ReadFile(path)
 	if err != nil {
 		fmt.Println(err)

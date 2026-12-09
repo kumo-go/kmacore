@@ -29,7 +29,7 @@ func TestPluginInitializeRouter_Injection(t *testing.T) {
 			fields: fields{
 				Type:                 TypePluginInitializeRouter,
 				Path:                 filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "router.go"),
-				ImportPath:           `"github.com/kumo-group/kmadmin/plugin/kma/router"`,
+				ImportPath:           `"github.com/kumo-go/kmacore/plugin/kma/router"`,
 				AppName:              "Router",
 				GroupName:            "User",
 				PackageName:          "router",
@@ -44,7 +44,7 @@ func TestPluginInitializeRouter_Injection(t *testing.T) {
 			fields: fields{
 				Type:                 TypePluginInitializeRouter,
 				Path:                 filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "router.go"),
-				ImportPath:           `"github.com/kumo-group/kmadmin/plugin/kma/router"`,
+				ImportPath:           `"github.com/kumo-go/kmacore/plugin/kma/router"`,
 				AppName:              "Router",
 				GroupName:            "U中文",
 				PackageName:          "router",
@@ -103,7 +103,7 @@ func TestPluginInitializeRouter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:                 TypePluginInitializeRouter,
 				Path:                 filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "router.go"),
-				ImportPath:           `"github.com/kumo-group/kmadmin/plugin/kma/router"`,
+				ImportPath:           `"github.com/kumo-go/kmacore/plugin/kma/router"`,
 				AppName:              "Router",
 				GroupName:            "User",
 				PackageName:          "router",
@@ -118,7 +118,7 @@ func TestPluginInitializeRouter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:                 TypePluginInitializeRouter,
 				Path:                 filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "router.go"),
-				ImportPath:           `"github.com/kumo-group/kmadmin/plugin/kma/router"`,
+				ImportPath:           `"github.com/kumo-go/kmacore/plugin/kma/router"`,
 				AppName:              "Router",
 				GroupName:            "U中文",
 				PackageName:          "router",

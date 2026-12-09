@@ -26,7 +26,7 @@ func TestPluginGenModel_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginGen,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "gen", "main.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				PackageName: "model",
 				StructName:  "User",
 				IsNew:       false,
@@ -37,7 +37,7 @@ func TestPluginGenModel_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginGen,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "gen", "main.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				PackageName: "model",
 				StructName:  "User",
 				IsNew:       true,
@@ -86,7 +86,7 @@ func TestPluginGenModel_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginGen,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "gen", "main.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				PackageName: "model",
 				StructName:  "User",
 				IsNew:       false,
@@ -97,7 +97,7 @@ func TestPluginGenModel_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginGen,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "gen", "main.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				PackageName: "model",
 				StructName:  "User",
 				IsNew:       true,

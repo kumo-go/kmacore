@@ -26,7 +26,7 @@ func TestPluginInitializeGorm_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "gorm.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				StructName:  "User",
 				PackageName: "model",
 				IsNew:       false,
@@ -37,7 +37,7 @@ func TestPluginInitializeGorm_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "gorm.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				StructName:  "User",
 				PackageName: "model",
 				IsNew:       true,
@@ -48,7 +48,7 @@ func TestPluginInitializeGorm_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "gorm.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				StructName:  "SysUser",
 				PackageName: "model",
 				IsNew:       true,
@@ -97,7 +97,7 @@ func TestPluginInitializeGorm_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "gorm.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				StructName:  "User",
 				PackageName: "model",
 				IsNew:       false,
@@ -108,7 +108,7 @@ func TestPluginInitializeGorm_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePluginInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "initialize", "gorm.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/plugin/kma/model"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/plugin/kma/model"`,
 				StructName:  "User",
 				PackageName: "model",
 				IsNew:       true,

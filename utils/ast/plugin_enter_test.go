@@ -29,7 +29,7 @@ func TestPluginEnter_Injection(t *testing.T) {
 			fields: fields{
 				Type:            TypePluginApiEnter,
 				Path:            filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "api", "enter.go"),
-				ImportPath:      `"github.com/kumo-group/kmadmin/plugin/kma/service"`,
+				ImportPath:      `"github.com/kumo-go/kmacore/plugin/kma/service"`,
 				StructName:      "User",
 				StructCamelName: "user",
 				ModuleName:      "serviceUser",
@@ -44,7 +44,7 @@ func TestPluginEnter_Injection(t *testing.T) {
 			fields: fields{
 				Type:            TypePluginRouterEnter,
 				Path:            filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "router", "enter.go"),
-				ImportPath:      `"github.com/kumo-group/kmadmin/plugin/kma/api"`,
+				ImportPath:      `"github.com/kumo-go/kmacore/plugin/kma/api"`,
 				StructName:      "User",
 				StructCamelName: "user",
 				ModuleName:      "userApi",
@@ -133,7 +133,7 @@ func TestPluginEnter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:            TypePluginRouterEnter,
 				Path:            filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "router", "enter.go"),
-				ImportPath:      `"github.com/kumo-group/kmadmin/plugin/kma/api"`,
+				ImportPath:      `"github.com/kumo-go/kmacore/plugin/kma/api"`,
 				StructName:      "User",
 				StructCamelName: "user",
 				ModuleName:      "userApi",
@@ -148,7 +148,7 @@ func TestPluginEnter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:            TypePluginApiEnter,
 				Path:            filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin", "kma", "api", "enter.go"),
-				ImportPath:      `"github.com/kumo-group/kmadmin/plugin/kma/service"`,
+				ImportPath:      `"github.com/kumo-go/kmacore/plugin/kma/service"`,
 				StructName:      "User",
 				StructCamelName: "user",
 				ModuleName:      "serviceUser",

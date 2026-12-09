@@ -29,7 +29,7 @@ func TestPackageInitializeRouter_Injection(t *testing.T) {
 			fields: fields{
 				Type:            TypePackageInitializeRouter,
 				Path:            filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "router_biz.go"),
-				ImportPath:      `"github.com/kumo-group/kmadmin/router"`,
+				ImportPath:      `"github.com/kumo-go/kmacore/router"`,
 				AppName:         "RouterGroupApp",
 				GroupName:       "Example",
 				ModuleName:      "exampleRouter",
@@ -44,7 +44,7 @@ func TestPackageInitializeRouter_Injection(t *testing.T) {
 			fields: fields{
 				Type:            TypePackageInitializeRouter,
 				Path:            filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "router_biz.go"),
-				ImportPath:      `"github.com/kumo-group/kmadmin/router"`,
+				ImportPath:      `"github.com/kumo-go/kmacore/router"`,
 				AppName:         "RouterGroupApp",
 				GroupName:       "Example",
 				ModuleName:      "exampleRouter",
@@ -106,7 +106,7 @@ func TestPackageInitializeRouter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:            TypePackageInitializeRouter,
 				Path:            filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "router_biz.go"),
-				ImportPath:      `"github.com/kumo-group/kmadmin/router"`,
+				ImportPath:      `"github.com/kumo-go/kmacore/router"`,
 				AppName:         "RouterGroupApp",
 				GroupName:       "Example",
 				ModuleName:      "exampleRouter",
@@ -121,7 +121,7 @@ func TestPackageInitializeRouter_Rollback(t *testing.T) {
 			fields: fields{
 				Type:            TypePackageInitializeRouter,
 				Path:            filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "router_biz.go"),
-				ImportPath:      `"github.com/kumo-group/kmadmin/router"`,
+				ImportPath:      `"github.com/kumo-go/kmacore/router"`,
 				AppName:         "RouterGroupApp",
 				GroupName:       "Example",
 				ModuleName:      "exampleRouter",

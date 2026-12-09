@@ -38,7 +38,7 @@ func Gorm(ctx context.Context) {
 	injection := &PluginInitializeGorm{
 		Type:        TypePluginInitializeGorm,
 		Path:        path,
-		ImportPath:  `"github.com/kumo-group/kmadmin/plugin/demo/model"`,
+		ImportPath:  `"github.com/kumo-go/kmacore/plugin/demo/model"`,
 		StructName:  "Demo",
 		PackageName: "model",
 		IsNew:       true,

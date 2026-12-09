@@ -26,7 +26,7 @@ func TestPackageInitializeGorm_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "gorm_biz.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/model/example"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/model/example"`,
 				StructName:  "ExaFileUploadAndDownload",
 				PackageName: "example",
 				IsNew:       false,
@@ -37,7 +37,7 @@ func TestPackageInitializeGorm_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "gorm_biz.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/model/example"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/model/example"`,
 				StructName:  "ExaCustomer",
 				PackageName: "example",
 				IsNew:       false,
@@ -48,7 +48,7 @@ func TestPackageInitializeGorm_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "gorm_biz.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/model/example"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/model/example"`,
 				StructName:  "ExaFileUploadAndDownload",
 				PackageName: "example",
 				IsNew:       true,
@@ -59,7 +59,7 @@ func TestPackageInitializeGorm_Injection(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "gorm_biz.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/model/example"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/model/example"`,
 				StructName:  "ExaCustomer",
 				PackageName: "example",
 				IsNew:       true,
@@ -108,7 +108,7 @@ func TestPackageInitializeGorm_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "gorm_biz.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/model/example"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/model/example"`,
 				StructName:  "ExaFileUploadAndDownload",
 				PackageName: "example",
 				IsNew:       false,
@@ -119,7 +119,7 @@ func TestPackageInitializeGorm_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "gorm_biz.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/model/example"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/model/example"`,
 				StructName:  "ExaCustomer",
 				PackageName: "example",
 				IsNew:       false,
@@ -130,7 +130,7 @@ func TestPackageInitializeGorm_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "gorm_biz.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/model/example"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/model/example"`,
 				StructName:  "ExaFileUploadAndDownload",
 				PackageName: "example",
 				IsNew:       true,
@@ -141,7 +141,7 @@ func TestPackageInitializeGorm_Rollback(t *testing.T) {
 			fields: fields{
 				Type:        TypePackageInitializeGorm,
 				Path:        filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "initialize", "gorm_biz.go"),
-				ImportPath:  `"github.com/kumo-group/kmadmin/model/example"`,
+				ImportPath:  `"github.com/kumo-go/kmacore/model/example"`,
 				StructName:  "ExaCustomer",
 				PackageName: "example",
 				IsNew:       true,

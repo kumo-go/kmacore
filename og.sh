@@ -1,128 +1,113 @@
-
 #!/usr/bin/env bash
+#
+# Archive api/v1/system handlers into business-domain directories.
+# Filesystem-only: no package declarations, imports, handlers, routes, or service wiring are edited.
+#
+# Run from the repository root:
+#   bash /path/to/archive_api_dirs.sh
+#
 set -euo pipefail
 
-# Create domain directories.
-mkdir -p \
-    service/authorization \
-    service/identity \
-    service/organization \
-    service/audit \
-    service/dictionary \
-    service/diagnostics \
-    service/scheduler \
-    service/settings \
-    service/database \
-    service/codegen \
-    service/data_exchange \
-    service/skills
+ROOT="$(pwd)"
+SYSTEM_DIR="$ROOT/api/v1/system"
 
-# authorization
-git mv service/system/enter.go service/authorization/enter.go
-git mv service/system/sys_api.go service/authorization/api.go
-git mv service/system/sys_api_catalog_cleanup.go service/authorization/api_catalog_cleanup.go
-git mv service/system/sys_api_catalog_cleanup_test.go service/authorization/api_catalog_cleanup_test.go
-git mv service/system/sys_authority.go service/authorization/authority.go
-git mv service/system/sys_authority_btn.go service/authorization/authority_btn.go
-git mv service/system/sys_authority_permissions.go service/authorization/authority_permissions.go
-git mv service/system/sys_authority_permissions_resolver.go service/authorization/authority_permissions_resolver.go
-git mv service/system/sys_authority_permissions_reverse.go service/authorization/authority_permissions_reverse.go
-git mv service/system/sys_authority_permissions_store.go service/authorization/authority_permissions_store.go
-git mv service/system/sys_authority_permissions_store_test.go service/authorization/authority_permissions_store_test.go
-git mv service/system/sys_base_menu.go service/authorization/base_menu.go
-git mv service/system/sys_casbin.go service/authorization/casbin.go
-git mv service/system/data_scope.go service/authorization/data_scope.go
-git mv service/system/sys_menu.go service/authorization/menu.go
-git mv service/system/sys_permission_group.go service/authorization/permission_group.go
-git mv service/system/sys_permission_group_service.go service/authorization/permission_group_service.go
-git mv service/system/sys_permission_resource_snapshot.go service/authorization/permission_resource_snapshot.go
-git mv service/system/sys_permission_resource_versions.go service/authorization/permission_resource_versions.go
-git mv service/system/sys_user_authority_permission_groups_test.go service/authorization/user_authority_permission_groups_test.go
+if [[ ! -d "$SYSTEM_DIR" || ! -f "$ROOT/go.mod" ]]; then
+  echo "error: run this script from the repository root (api/v1/system and go.mod must exist)." >&2
+  exit 1
+fi
+
+move_file() {
+  local src="$1"
+  local dst="$2"
+
+  if [[ ! -f "$src" ]]; then
+    echo "skip (not found): ${src#"$ROOT"/}"
+    return
+  fi
+  if [[ -e "$dst" ]]; then
+    echo "error: destination already exists: ${dst#"$ROOT"/}" >&2
+    exit 1
+  fi
+
+  mkdir -p "$(dirname "$dst")"
+  if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "$ROOT" mv -- "$src" "$dst"
+  else
+    mv -- "$src" "$dst"
+  fi
+  echo "moved: ${src#"$ROOT"/} -> ${dst#"$ROOT"/}"
+}
+
+for domain in identity authorization organization audit settings dictionary database scheduler codegen data_exchange diagnostics skills; do
+  mkdir -p "$ROOT/api/v1/$domain"
+done
 
 # identity
-git mv service/system/sys_user.go service/identity/user.go
-git mv service/system/jwt_black_list.go service/identity/jwt_black_list.go
-git mv service/system/sys_api_token.go service/identity/api_token.go
-git mv service/system/security_lock.go service/identity/security_lock.go
-git mv service/system/security_lock_test.go service/identity/security_lock_test.go
-git mv service/system/sys_user_password_policy_test.go service/identity/user_password_policy_test.go
+for file in sys_user.go sys_captcha.go sys_jwt_blacklist.go sys_api_token.go; do
+  move_file "$SYSTEM_DIR/$file" "$ROOT/api/v1/identity/$file"
+done
+
+# authorization
+for file in sys_authority.go sys_authority_btn.go sys_authority_permissions.go sys_permission_group.go sys_casbin.go sys_api.go sys_menu.go; do
+  move_file "$SYSTEM_DIR/$file" "$ROOT/api/v1/authorization/$file"
+done
 
 # organization
-git mv service/system/sys_department.go service/organization/department.go
-git mv service/system/sys_department_test.go service/organization/department_test.go
-git mv service/system/sys_position.go service/organization/position.go
+for file in sys_department.go sys_position.go; do
+  move_file "$SYSTEM_DIR/$file" "$ROOT/api/v1/organization/$file"
+done
 
 # audit
-git mv service/system/sys_data_access_log.go service/audit/data_access_log.go
-git mv service/system/sys_login_log.go service/audit/login_log.go
-git mv service/system/sys_operation_record.go service/audit/operation_record.go
-
-# dictionary
-git mv service/system/sys_dictionary.go service/dictionary/dictionary.go
-git mv service/system/sys_dictionary_detail.go service/dictionary/dictionary_detail.go
-
-# diagnostics
-git mv service/system/sys_error.go service/diagnostics/error.go
-git mv service/system/sys_log_viewer.go service/diagnostics/log_viewer.go
-git mv service/system/sys_log_viewer_test.go service/diagnostics/log_viewer_test.go
-
-# scheduler
-git mv service/system/sys_timed_task.go service/scheduler/timed_task.go
-git mv service/system/sys_timed_task_http.go service/scheduler/timed_task_http.go
-git mv service/system/sys_timed_task_http_test.go service/scheduler/timed_task_http_test.go
-git mv service/system/sys_timed_task_runner.go service/scheduler/timed_task_runner.go
-git mv service/system/sys_timed_task_runner_test.go service/scheduler/timed_task_runner_test.go
-git mv service/system/sys_timed_task_test.go service/scheduler/timed_task_test.go
+for file in sys_data_access_log.go sys_login_log.go sys_operation_record.go; do
+  move_file "$SYSTEM_DIR/$file" "$ROOT/api/v1/audit/$file"
+done
 
 # settings
-git mv service/system/sys_params.go service/settings/params.go
-git mv service/system/sys_security_config.go service/settings/security_config.go
-git mv service/system/sys_security_config_test.go service/settings/security_config_test.go
-git mv service/system/sys_system.go service/settings/system.go
-git mv service/system/sys_version.go service/settings/version.go
+for file in sys_system.go sys_params.go sys_security_config.go sys_version.go; do
+  move_file "$SYSTEM_DIR/$file" "$ROOT/api/v1/settings/$file"
+done
 
-# database initialization
-git mv service/system/sys_initdb.go service/database/init.go
-git mv service/system/sys_initdb_dm.go service/database/init_dm.go
-git mv service/system/sys_initdb_kingbase.go service/database/init_kingbase.go
-git mv service/system/sys_initdb_mssql.go service/database/init_mssql.go
-git mv service/system/sys_initdb_mysql.go service/database/init_mysql.go
-git mv service/system/sys_initdb_pgsql.go service/database/init_pgsql.go
-git mv service/system/sys_initdb_sqlite.go service/database/init_sqlite.go
-git mv service/system/sys_initdb_domestic_test.go service/database/init_domestic_test.go
+# dictionary
+for file in sys_dictionary.go sys_dictionary_detail.go; do
+  move_file "$SYSTEM_DIR/$file" "$ROOT/api/v1/dictionary/$file"
+done
+
+# database and scheduler
+move_file "$SYSTEM_DIR/sys_initdb.go" "$ROOT/api/v1/database/sys_initdb.go"
+move_file "$SYSTEM_DIR/sys_timed_task.go" "$ROOT/api/v1/scheduler/sys_timed_task.go"
 
 # codegen
-git mv service/system/auto_code_history.go service/codegen/history.go
-git mv service/system/auto_code_llm.go service/codegen/llm.go
-git mv service/system/auto_code_mcp.go service/codegen/mcp.go
-git mv service/system/auto_code_package.go service/codegen/package.go
-git mv service/system/auto_code_package_test.go service/codegen/package_test.go
-git mv service/system/auto_code_persistence.go service/codegen/persistence.go
-git mv service/system/auto_code_persistence_test.go service/codegen/persistence_test.go
-git mv service/system/auto_code_plugin.go service/codegen/plugin.go
-git mv service/system/auto_code_plugin_gorm_template_test.go service/codegen/plugin_gorm_template_test.go
-git mv service/system/auto_code_plugin_security_test.go service/codegen/plugin_security_test.go
-git mv service/system/auto_code_task.go service/codegen/task.go
-git mv service/system/auto_code_task_test.go service/codegen/task_test.go
-git mv service/system/auto_code_template.go service/codegen/template.go
-git mv service/system/auto_code_template_test.go service/codegen/template_test.go
-git mv service/system/auto_code_ast_security_test.go service/codegen/ast_security_test.go
-git mv service/system/auto_code_injection_test.go service/codegen/injection_test.go
-git mv service/system/sys_auto_code_domestic_test.go service/codegen/database_domestic_test.go
-git mv service/system/sys_auto_code_interface.go service/codegen/database.go
-git mv service/system/sys_auto_code_mssql.go service/codegen/database_mssql.go
-git mv service/system/sys_auto_code_mysql.go service/codegen/database_mysql.go
-git mv service/system/sys_auto_code_oracle.go service/codegen/database_oracle.go
-git mv service/system/sys_auto_code_pgsql.go service/codegen/database_pgsql.go
-git mv service/system/sys_auto_code_sqlite.go service/codegen/database_sqlite.go
+for file in sys_auto_code.go sys_auto_code_sse.go auto_code_history.go auto_code_mcp.go auto_code_package.go auto_code_plugin.go auto_code_template.go; do
+  move_file "$SYSTEM_DIR/$file" "$ROOT/api/v1/codegen/$file"
+done
 
 # data exchange
-git mv service/system/sys_export_template.go service/data_exchange/export_template.go
+move_file "$SYSTEM_DIR/sys_export_template.go" "$ROOT/api/v1/data_exchange/sys_export_template.go"
+
+# diagnostics
+for file in sys_error.go sys_log_viewer.go; do
+  move_file "$SYSTEM_DIR/$file" "$ROOT/api/v1/diagnostics/$file"
+done
 
 # skills
-git mv service/system/sys_skills.go service/skills/skills.go
+move_file "$SYSTEM_DIR/sys_skills.go" "$ROOT/api/v1/skills/sys_skills.go"
 
-# Remove the old system directory after all files have been moved.
-rmdir service/system
+# Preserve the old aggregate entry point without compiling it.
+if [[ -f "$SYSTEM_DIR/enter.go" ]]; then
+  if [[ -e "$SYSTEM_DIR/enter.go.pre-split" ]]; then
+    echo "error: api/v1/system/enter.go.pre-split already exists." >&2
+    exit 1
+  fi
+  if git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "$ROOT" mv -- "$SYSTEM_DIR/enter.go" "$SYSTEM_DIR/enter.go.pre-split"
+  else
+    mv -- "$SYSTEM_DIR/enter.go" "$SYSTEM_DIR/enter.go.pre-split"
+  fi
+  echo "archived: api/v1/system/enter.go -> api/v1/system/enter.go.pre-split"
+fi
 
-echo "service 目录迁移完成"
+echo
+echo "Filesystem archive step completed."
+echo "No Go package declarations, imports, handlers, routes, or service bindings were changed."
+echo "Review remaining files under api/v1/system (especially tests) before the next step."
+echo "After this step is committed, inspect the moved source and rebuild package/ApiGroup wiring."

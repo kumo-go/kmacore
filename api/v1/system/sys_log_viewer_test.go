@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
-	"github.com/kumo-group/kmadmin/core/global"
+	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-group/kmadmin/internal/testutil"
 	"github.com/stretchr/testify/require"
 )

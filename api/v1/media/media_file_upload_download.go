@@ -4,7 +4,7 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"github.com/kumo-group/kmadmin/core/logger"
+	"github.com/kumo-go/kmacore/logger"
 	"github.com/kumo-group/kmadmin/model/common"
 	"github.com/kumo-group/kmadmin/model/media"
 	sysReq "github.com/kumo-group/kmadmin/model/request"

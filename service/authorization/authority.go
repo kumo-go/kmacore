@@ -205,19 +205,21 @@ func (authorityService *AuthorityService) DeleteAuthority(ctx context.Context, a
 			if err := checkAuthorityIDAuthDB(ctx, tx, actorID, auth.AuthorityId); err != nil {
 				return err
 			}
-			if err := tx.Preload("Users").First(auth, "authority_id = ?", auth.AuthorityId).Error; err != nil {
+
+			if err := tx.First(auth, "authority_id = ?", auth.AuthorityId).Error; err != nil {
 				return err
 			}
-			if len(auth.Users) != 0 {
-				return errors.New("此角色有用户正在使用禁止删除")
-			}
+
 			var count int64
-			if err := tx.Model(&identity.SysUser{}).Where("authority_id = ?", auth.AuthorityId).Count(&count).Error; err != nil {
+			if err := tx.Model(&identity.SysUser{}).
+				Where("authority_id = ?", auth.AuthorityId).
+				Count(&count).Error; err != nil {
 				return err
 			}
 			if count != 0 {
 				return errors.New("此角色有用户正在使用禁止删除")
 			}
+
 			if err := tx.Model(&authorization.SysAuthority{}).Where("parent_id = ?", auth.AuthorityId).Count(&count).Error; err != nil {
 				return err
 			}

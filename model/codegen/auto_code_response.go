@@ -1,5 +1,10 @@
 package codegen
 
+import (
+	"github.com/kumo-go/kmacore/model/authorization"
+	"github.com/kumo-go/kmacore/model/dictionary"
+)
+
 type Db struct {
 	Database string `json:"database" gorm:"column:database"`
 }
@@ -17,9 +22,9 @@ type Column struct {
 }
 
 type PluginInfo struct {
-	PluginName   string          `json:"pluginName"`
-	PluginType   string          `json:"pluginType"` // web, server, full
-	Apis         []SysApi        `json:"apis"`
-	Menus        []SysBaseMenu   `json:"menus"`
-	Dictionaries []SysDictionary `json:"dictionaries"`
+	PluginName   string                      `json:"pluginName"`
+	PluginType   string                      `json:"pluginType"` // web, server, full
+	Apis         []authorization.SysApi      `json:"apis"`
+	Menus        []authorization.SysBaseMenu `json:"menus"`
+	Dictionaries []dictionary.SysDictionary  `json:"dictionaries"`
 }

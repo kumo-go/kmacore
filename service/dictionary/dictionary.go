@@ -342,7 +342,7 @@ func (dictionaryService *DictionaryService) ImportSysDictionary(ctx context.Cont
 	}
 
 	// 创建字典（清空导入数据的ID和时间戳）
-	dictionary := dictionary.SysDictionary{
+	dict := dictionary.SysDictionary{
 		Name:   importData.Name,
 		Type:   importData.Type,
 		Status: importData.Status,
@@ -355,7 +355,7 @@ func (dictionaryService *DictionaryService) ImportSysDictionary(ctx context.Cont
 	// 开启事务
 	return global.KMA_DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		// 创建字典
-		if err := tx.Create(&dictionary).Error; err != nil {
+		if err := tx.Create(&dict).Error; err != nil {
 			return err
 		}
 
@@ -371,7 +371,7 @@ func (dictionaryService *DictionaryService) ImportSysDictionary(ctx context.Cont
 				Extend:          detail.Extend,
 				Status:          detail.Status,
 				Sort:            detail.Sort,
-				SysDictionaryID: int(dictionary.ID),
+				SysDictionaryID: int(dict.ID),
 			}
 			if err := tx.Create(&detailRecord).Error; err != nil {
 				return err

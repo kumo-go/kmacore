@@ -16,6 +16,7 @@ import (
 	"github.com/kumo-go/kmacore/model/codegen"
 	"github.com/kumo-go/kmacore/model/common"
 	"github.com/kumo-go/kutils/jsonutil"
+	"github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
 )
 
@@ -610,7 +611,7 @@ func (s *SysExportTemplateService) hasDeletedAtColumn(ctx context.Context, table
 // ImportExcel 导入Excel
 // Author [piexlmax](https://github.com/piexlmax)
 func (sysExportTemplateService *SysExportTemplateService) ImportExcel(ctx context.Context, templateID string, file *multipart.FileHeader) (err error) {
-	var template system.SysExportTemplate
+	var template codegen.SysExportTemplate
 	err = global.KMA_DB.WithContext(ctx).First(&template, "template_id = ?", templateID).Error
 	if err != nil {
 		return err

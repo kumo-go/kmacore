@@ -2,7 +2,6 @@ package authorization
 
 import (
 	"github.com/kumo-go/kmacore/service/audit"
-	"github.com/kumo-go/kmacore/service/codegen"
 	"github.com/kumo-go/kmacore/service/data_exchange"
 	"github.com/kumo-go/kmacore/service/database"
 	"github.com/kumo-go/kmacore/service/diagnostics"
@@ -21,7 +20,6 @@ type ServiceGroup struct {
 	identity.UserService
 	CasbinService
 	database.InitDBService
-	codegen.AutoCodeService
 	BaseMenuService
 	AuthorityService
 	organization.SysDepartmentService

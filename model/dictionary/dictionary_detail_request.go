@@ -1,4 +1,4 @@
-package dictonary
+package dictionary
 
 import (
 	"github.com/kumo-go/kmacore/model/common"

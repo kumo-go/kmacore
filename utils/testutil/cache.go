@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kutils/kma_cache"
 )
 
 // DefaultCacheExpire 是 InitMemoryCache 的默认过期时间。

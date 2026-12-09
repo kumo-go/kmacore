@@ -1,4 +1,4 @@
-package system
+package diagnostics
 
 import (
 	"context"
@@ -9,8 +9,7 @@ import (
 	"testing"
 
 	"github.com/kumo-go/kmacore/global"
-	systemReq "github.com/kumo-go/kmacore/model/request"
-	systemRes "github.com/kumo-go/kmacore/model/response"
+	"github.com/kumo-go/kmacore/model/diagnostics"
 	"github.com/stretchr/testify/require"
 )
 
@@ -28,7 +27,7 @@ func TestLogViewerListDatesAndFiles(t *testing.T) {
 	dates, err := service.ListDates(context.Background(), "2026-07")
 	require.NoError(t, err)
 	require.Equal(t, "2026-07", dates.Month)
-	require.Equal(t, []systemRes.LogDateItem{
+	require.Equal(t, []diagnostics.LogDateItem{
 		{Date: "2026-07-25", FileCount: 1},
 		{Date: "2026-07-26", FileCount: 1},
 		{Date: "2026-07-27", FileCount: 2},
@@ -80,7 +79,7 @@ func TestLogViewerReadLatestAndOlderChunks(t *testing.T) {
 	path := writeTestLog(t, root, "2026-07-27/info.log", builder.String())
 	service := &LogViewerService{}
 
-	latest, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	latest, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date: "2026-07-27",
 		Path: "info.log",
 	})
@@ -91,7 +90,7 @@ func TestLogViewerReadLatestAndOlderChunks(t *testing.T) {
 	require.True(t, latest.HasMore)
 	require.False(t, latest.LimitedByBytes)
 
-	older, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	older, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date:   "2026-07-27",
 		Path:   "info.log",
 		Cursor: &latest.NextCursor,
@@ -103,7 +102,7 @@ func TestLogViewerReadLatestAndOlderChunks(t *testing.T) {
 	require.NotContains(t, older.Content, "line-0706")
 	require.True(t, older.HasMore)
 
-	oldest, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	oldest, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date:   "2026-07-27",
 		Path:   "info.log",
 		Cursor: &older.NextCursor,
@@ -120,7 +119,7 @@ func TestLogViewerReadLatestAndOlderChunks(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, file.Close())
 
-	refreshed, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	refreshed, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date: "2026-07-27",
 		Path: "info.log",
 	})
@@ -128,7 +127,7 @@ func TestLogViewerReadLatestAndOlderChunks(t *testing.T) {
 	require.Contains(t, refreshed.Content, "line-1206\n")
 
 	staleCursor := refreshed.Size + 1024
-	fromStaleCursor, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	fromStaleCursor, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date:   "2026-07-27",
 		Path:   "info.log",
 		Cursor: &staleCursor,
@@ -143,7 +142,7 @@ func TestLogViewerReadContentLimitsBytesAndHandlesEmptyFile(t *testing.T) {
 	writeTestLog(t, root, "2026-07-27/empty.log", "")
 	service := &LogViewerService{}
 
-	huge, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	huge, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date: "2026-07-27",
 		Path: "huge.log",
 	})
@@ -153,7 +152,7 @@ func TestLogViewerReadContentLimitsBytesAndHandlesEmptyFile(t *testing.T) {
 	require.True(t, huge.LimitedByBytes)
 	require.True(t, huge.HasMore)
 
-	empty, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	empty, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date: "2026-07-27",
 		Path: "empty.log",
 	})
@@ -188,7 +187,7 @@ func TestLogViewerRejectsUnsafePaths(t *testing.T) {
 	}
 	for _, unsafePath := range unsafePaths {
 		t.Run(strings.ReplaceAll(unsafePath, "/", "_"), func(t *testing.T) {
-			_, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+			_, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 				Date: "2026-07-27",
 				Path: unsafePath,
 			})
@@ -196,7 +195,7 @@ func TestLogViewerRejectsUnsafePaths(t *testing.T) {
 		})
 	}
 
-	missing, err := service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	missing, err := service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date: "2026-07-27",
 		Path: "missing.log",
 	})
@@ -204,7 +203,7 @@ func TestLogViewerRejectsUnsafePaths(t *testing.T) {
 	require.ErrorIs(t, err, ErrLogFileNotFound)
 
 	negativeCursor := int64(-1)
-	_, err = service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	_, err = service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date:   "2026-07-27",
 		Path:   "mongo/info.log",
 		Cursor: &negativeCursor,
@@ -227,7 +226,7 @@ func TestLogViewerRejectsSymlinks(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, files.Files)
 
-	_, err = service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	_, err = service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date: "2026-07-27",
 		Path: "linked.log",
 	})
@@ -251,7 +250,7 @@ func TestLogViewerRejectsSymlinkedDateDirectory(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, files.Files)
 
-	_, err = service.ReadContent(context.Background(), systemReq.LogContentQuery{
+	_, err = service.ReadContent(context.Background(), diagnostics.LogContentQuery{
 		Date: "2026-07-27",
 		Path: "secret.log",
 	})
@@ -277,7 +276,7 @@ func writeTestLog(t *testing.T, root, relativePath, content string) string {
 	return path
 }
 
-func logFilePaths(files []systemRes.LogFileItem) []string {
+func logFilePaths(files []diagnostics.LogFileItem) []string {
 	paths := make([]string, 0, len(files))
 	for _, file := range files {
 		paths = append(paths, file.Path)

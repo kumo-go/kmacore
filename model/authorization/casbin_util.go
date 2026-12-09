@@ -4,6 +4,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/casbin/casbin/v3"
 	"github.com/casbin/casbin/v3/model"
 	"github.com/kumo-go/kmacore/global"
 	"go.uber.org/zap"

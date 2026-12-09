@@ -11,6 +11,7 @@ import (
 
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/logger"
+	"github.com/tencentyun/cos-go-sdk-v5"
 )
 
 type TencentCOS struct{}

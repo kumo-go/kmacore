@@ -5,7 +5,7 @@ import (
 
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/model/authorization"
-	dictonary "github.com/kumo-go/kmacore/model/dictionary"
+	dictionary "github.com/kumo-go/kmacore/model/dictionary"
 	"github.com/kumo-go/kmacore/model/settings"
 	"gorm.io/gorm"
 )
@@ -88,7 +88,7 @@ func (sysVersionService *SysVersionService) GetApisByIds(ctx context.Context, id
 }
 
 // GetDictionariesByIds 根据ID列表获取字典数据
-func (sysVersionService *SysVersionService) GetDictionariesByIds(ctx context.Context, ids []uint) (dictionaries []dictonary.SysDictionary, err error) {
+func (sysVersionService *SysVersionService) GetDictionariesByIds(ctx context.Context, ids []uint) (dictionaries []dictionary.SysDictionary, err error) {
 	err = global.KMA_DB.WithContext(ctx).Where("id in ?", ids).Preload("SysDictionaryDetails").Find(&dictionaries).Error
 	return
 }
@@ -203,18 +203,18 @@ func (sysVersionService *SysVersionService) ImportApis(ctx context.Context, apis
 }
 
 // ImportDictionaries 导入字典数据
-func (sysVersionService *SysVersionService) ImportDictionaries(ctx context.Context, dictionaries []dictonary.SysDictionary) error {
+func (sysVersionService *SysVersionService) ImportDictionaries(ctx context.Context, dictionaries []dictionary.SysDictionary) error {
 	return global.KMA_DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, dict := range dictionaries {
 			// 检查字典是否已存在
-			var existingDict dictonary.SysDictionary
+			var existingDict dictionary.SysDictionary
 			if err := tx.Where("type = ?", dict.Type).First(&existingDict).Error; err == nil {
 				// 字典已存在，跳过
 				continue
 			}
 
 			// 创建新字典
-			newDict := dictonary.SysDictionary{
+			newDict := dictionary.SysDictionary{
 				Name:                 dict.Name,
 				Type:                 dict.Type,
 				Status:               dict.Status,

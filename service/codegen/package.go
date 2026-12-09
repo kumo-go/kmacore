@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -10,9 +10,8 @@ import (
 	"text/template"
 
 	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/codegen"
 	"github.com/kumo-go/kmacore/model/common"
-	"github.com/kumo-go/kmacore/model/request"
-	model "github.com/kumo-go/kmacore/model/system"
 	"github.com/kumo-go/kmacore/utils/ast"
 	"github.com/kumo-go/kmacore/utils/autocode"
 	"github.com/pkg/errors"
@@ -26,7 +25,7 @@ type autoCodePackage struct{}
 // Create 创建包信息
 // @author: [piexlmax](https://github.com/piexlmax)
 // @author: [SliverHorn](https://github.com/SliverHorn)
-func (s *autoCodePackage) Create(ctx context.Context, info *request.SysAutoCodePackageCreate) error {
+func (s *autoCodePackage) Create(ctx context.Context, info *codegen.SysAutoCodePackageCreate) error {
 	switch {
 	case info.Template == "":
 		return errors.New("模板不能为空!")
@@ -43,7 +42,7 @@ func (s *autoCodePackage) Create(ctx context.Context, info *request.SysAutoCodeP
 	default:
 		break
 	}
-	if !errors.Is(global.KMA_DB.Where("package_name = ? and template = ?", info.PackageName, info.Template).First(&model.SysAutoCodePackage{}).Error, gorm.ErrRecordNotFound) {
+	if !errors.Is(global.KMA_DB.Where("package_name = ? and template = ?", info.PackageName, info.Template).First(&codegen.SysAutoCodePackage{}).Error, gorm.ErrRecordNotFound) {
 		return errors.New("存在相同PackageName")
 	}
 	create := info.Create()
@@ -107,7 +106,7 @@ func (s *autoCodePackage) Create(ctx context.Context, info *request.SysAutoCodeP
 // @author: [piexlmax](https://github.com/piexlmax)
 // @author: [SliverHorn](https://github.com/SliverHorn)
 func (s *autoCodePackage) Delete(ctx context.Context, info common.GetById) error {
-	err := global.KMA_DB.WithContext(ctx).Delete(&model.SysAutoCodePackage{}, info.Uint()).Error
+	err := global.KMA_DB.WithContext(ctx).Delete(&codegen.SysAutoCodePackage{}, info.Uint()).Error
 	if err != nil {
 		return errors.Wrap(err, "删除失败!")
 	}
@@ -121,7 +120,7 @@ func (s *autoCodePackage) DeleteByNames(ctx context.Context, names []string) err
 	if len(names) == 0 {
 		return nil
 	}
-	err := global.KMA_DB.WithContext(ctx).Where("package_name IN ?", names).Delete(&model.SysAutoCodePackage{}).Error
+	err := global.KMA_DB.WithContext(ctx).Where("package_name IN ?", names).Delete(&codegen.SysAutoCodePackage{}).Error
 	if err != nil {
 		return errors.Wrap(err, "删除失败!")
 	}
@@ -131,9 +130,9 @@ func (s *autoCodePackage) DeleteByNames(ctx context.Context, names []string) err
 // All 获取所有包
 // @author: [piexlmax](https://github.com/piexlmax)
 // @author: [SliverHorn](https://github.com/SliverHorn)
-func (s *autoCodePackage) All(ctx context.Context) (entities []model.SysAutoCodePackage, err error) {
-	server := make([]model.SysAutoCodePackage, 0)
-	plugin := make([]model.SysAutoCodePackage, 0)
+func (s *autoCodePackage) All(ctx context.Context) (entities []codegen.SysAutoCodePackage, err error) {
+	server := make([]codegen.SysAutoCodePackage, 0)
+	plugin := make([]codegen.SysAutoCodePackage, 0)
 	serverPath := filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "service")
 	pluginPath := filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "plugin")
 	serverDir, err := os.ReadDir(serverPath)
@@ -146,7 +145,7 @@ func (s *autoCodePackage) All(ctx context.Context) (entities []model.SysAutoCode
 	}
 	for i := 0; i < len(serverDir); i++ {
 		if serverDir[i].IsDir() {
-			serverPackage := model.SysAutoCodePackage{
+			serverPackage := codegen.SysAutoCodePackage{
 				PackageName: serverDir[i].Name(),
 				Template:    "package",
 				Label:       serverDir[i].Name() + "包",
@@ -192,7 +191,7 @@ func (s *autoCodePackage) All(ctx context.Context) (entities []model.SysAutoCode
 				desc = fmt.Sprintf("系统自动读取，但是缺少 %s 结构，不建议自动化和mcp使用", strings.Join(missingDirs, "、"))
 			}
 
-			pluginPackage := model.SysAutoCodePackage{
+			pluginPackage := codegen.SysAutoCodePackage{
 				PackageName: pluginDir[i].Name(),
 				Template:    "plugin",
 				Label:       pluginDir[i].Name() + "插件",
@@ -207,11 +206,11 @@ func (s *autoCodePackage) All(ctx context.Context) (entities []model.SysAutoCode
 	if err != nil {
 		return nil, errors.Wrap(err, "获取所有包失败!")
 	}
-	entitiesMap := make(map[string]model.SysAutoCodePackage)
+	entitiesMap := make(map[string]codegen.SysAutoCodePackage)
 	for i := 0; i < len(entities); i++ {
 		entitiesMap[entities[i].PackageName] = entities[i]
 	}
-	createEntity := []model.SysAutoCodePackage{}
+	createEntity := []codegen.SysAutoCodePackage{}
 	for i := 0; i < len(server); i++ {
 		if _, ok := entitiesMap[server[i].PackageName]; !ok {
 			if server[i].Template == "package" {
@@ -255,12 +254,12 @@ func (s *autoCodePackage) All(ctx context.Context) (entities []model.SysAutoCode
 
 	// 删除数据库中不存在文件的记录
 	if len(deleteEntityIDs) > 0 {
-		err = global.KMA_DB.WithContext(ctx).Delete(&model.SysAutoCodePackage{}, deleteEntityIDs).Error
+		err = global.KMA_DB.WithContext(ctx).Delete(&codegen.SysAutoCodePackage{}, deleteEntityIDs).Error
 		if err != nil {
 			return nil, errors.Wrap(err, "删除不存在的包记录失败!")
 		}
 		// 从返回结果中移除已删除的记录
-		filteredEntities := []model.SysAutoCodePackage{}
+		filteredEntities := []codegen.SysAutoCodePackage{}
 		for i := 0; i < len(entities); i++ {
 			if existingPackageNames[entities[i].PackageName] {
 				filteredEntities = append(filteredEntities, entities[i])
@@ -298,7 +297,7 @@ func (s *autoCodePackage) Templates(ctx context.Context) ([]string, error) {
 	return templates, nil
 }
 
-func (s *autoCodePackage) templates(ctx context.Context, entity model.SysAutoCodePackage, info request.AutoCode, isPackage bool) (code map[string]string, asts map[string]ast.Ast, creates map[string]string, err error) {
+func (s *autoCodePackage) templates(ctx context.Context, entity codegen.SysAutoCodePackage, info codegen.AutoCode, isPackage bool) (code map[string]string, asts map[string]ast.Ast, creates map[string]string, err error) {
 	code = make(map[string]string)
 	asts = make(map[string]ast.Ast)
 	creates = make(map[string]string)

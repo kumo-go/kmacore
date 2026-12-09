@@ -18,7 +18,7 @@ type SecurityConfigService struct{}
 // securityConfigCache 进程内当前生效配置 热读
 var securityConfigCache atomic.Value
 
-func setSecurityConfigCache(cfg settings.SysSecurityConfig) {
+func SetSecurityConfigCache(cfg settings.SysSecurityConfig) {
 	securityConfigCache.Store(cfg)
 }
 
@@ -60,7 +60,7 @@ func (s *SecurityConfigService) Set(ctx context.Context, cfg settings.SysSecurit
 	if err = global.KMA_DB.WithContext(ctx).Save(&cfg).Error; err != nil {
 		return err
 	}
-	setSecurityConfigCache(cfg)
+	SetSecurityConfigCache(cfg)
 	// 密码过期由关变开 回填存量 PasswordUpdatedAt 为 NULL 的用户
 	if cfg.PwdExpireEnable && !prev.PwdExpireEnable {
 		now := time.Now()
@@ -80,7 +80,7 @@ func (s *SecurityConfigService) Current(ctx context.Context) settings.SysSecurit
 	}
 	cfg, err := s.Get(ctx)
 	if err == nil {
-		setSecurityConfigCache(cfg)
+		SetSecurityConfigCache(cfg)
 	}
 	return cfg
 }
@@ -92,7 +92,7 @@ func (s *SecurityConfigService) LoadAll(ctx context.Context) {
 		logger.WithCtx(ctx).Mod("biz").Error("加载安全配置失败!")
 		return
 	}
-	setSecurityConfigCache(cfg)
+	SetSecurityConfigCache(cfg)
 }
 
 // CurrentLimit 供中间件读取限流配置 返回 enable/window/count

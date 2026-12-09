@@ -1,4 +1,4 @@
-package system
+package data_exchange
 
 import (
 	"bytes"
@@ -13,9 +13,8 @@ import (
 	"time"
 
 	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/codegen"
 	"github.com/kumo-go/kmacore/model/common"
-	systemReq "github.com/kumo-go/kmacore/model/request"
-	"github.com/kumo-go/kmacore/model/system"
 	"github.com/kumo-go/kutils/jsonutil"
 	"gorm.io/gorm"
 )
@@ -27,14 +26,14 @@ var SysExportTemplateServiceApp = new(SysExportTemplateService)
 
 // CreateSysExportTemplate 创建导出模板记录
 // Author [piexlmax](https://github.com/piexlmax)
-func (sysExportTemplateService *SysExportTemplateService) CreateSysExportTemplate(ctx context.Context, sysExportTemplate *system.SysExportTemplate) (err error) {
+func (sysExportTemplateService *SysExportTemplateService) CreateSysExportTemplate(ctx context.Context, sysExportTemplate *codegen.SysExportTemplate) (err error) {
 	err = global.KMA_DB.WithContext(ctx).Create(sysExportTemplate).Error
 	return err
 }
 
 // DeleteSysExportTemplate 删除导出模板记录
 // Author [piexlmax](https://github.com/piexlmax)
-func (sysExportTemplateService *SysExportTemplateService) DeleteSysExportTemplate(ctx context.Context, sysExportTemplate system.SysExportTemplate) (err error) {
+func (sysExportTemplateService *SysExportTemplateService) DeleteSysExportTemplate(ctx context.Context, sysExportTemplate codegen.SysExportTemplate) (err error) {
 	err = global.KMA_DB.WithContext(ctx).Delete(&sysExportTemplate).Error
 	return err
 }
@@ -42,23 +41,23 @@ func (sysExportTemplateService *SysExportTemplateService) DeleteSysExportTemplat
 // DeleteSysExportTemplateByIds 批量删除导出模板记录
 // Author [piexlmax](https://github.com/piexlmax)
 func (sysExportTemplateService *SysExportTemplateService) DeleteSysExportTemplateByIds(ctx context.Context, ids common.IdsReq) (err error) {
-	err = global.KMA_DB.WithContext(ctx).Delete(&[]system.SysExportTemplate{}, "id in ?", ids.Ids).Error
+	err = global.KMA_DB.WithContext(ctx).Delete(&[]codegen.SysExportTemplate{}, "id in ?", ids.Ids).Error
 	return err
 }
 
 // UpdateSysExportTemplate 更新导出模板记录
 // Author [piexlmax](https://github.com/piexlmax)
-func (sysExportTemplateService *SysExportTemplateService) UpdateSysExportTemplate(ctx context.Context, sysExportTemplate system.SysExportTemplate) (err error) {
+func (sysExportTemplateService *SysExportTemplateService) UpdateSysExportTemplate(ctx context.Context, sysExportTemplate codegen.SysExportTemplate) (err error) {
 	return global.KMA_DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		conditions := sysExportTemplate.Conditions
-		e := tx.Delete(&[]system.Condition{}, "template_id = ?", sysExportTemplate.TemplateID).Error
+		e := tx.Delete(&[]codegen.Condition{}, "template_id = ?", sysExportTemplate.TemplateID).Error
 		if e != nil {
 			return e
 		}
 		sysExportTemplate.Conditions = nil
 
 		joins := sysExportTemplate.JoinTemplate
-		e = tx.Delete(&[]system.JoinTemplate{}, "template_id = ?", sysExportTemplate.TemplateID).Error
+		e = tx.Delete(&[]codegen.JoinTemplate{}, "template_id = ?", sysExportTemplate.TemplateID).Error
 		if e != nil {
 			return e
 		}
@@ -86,19 +85,19 @@ func (sysExportTemplateService *SysExportTemplateService) UpdateSysExportTemplat
 
 // GetSysExportTemplate 根据id获取导出模板记录
 // Author [piexlmax](https://github.com/piexlmax)
-func (sysExportTemplateService *SysExportTemplateService) GetSysExportTemplate(ctx context.Context, id uint) (sysExportTemplate system.SysExportTemplate, err error) {
+func (sysExportTemplateService *SysExportTemplateService) GetSysExportTemplate(ctx context.Context, id uint) (sysExportTemplate codegen.SysExportTemplate, err error) {
 	err = global.KMA_DB.WithContext(ctx).Where("id = ?", id).Preload("JoinTemplate").Preload("Conditions").First(&sysExportTemplate).Error
 	return
 }
 
 // GetSysExportTemplateInfoList 分页获取导出模板记录
 // Author [piexlmax](https://github.com/piexlmax)
-func (sysExportTemplateService *SysExportTemplateService) GetSysExportTemplateInfoList(ctx context.Context, info systemReq.SysExportTemplateSearch) (list []system.SysExportTemplate, total int64, err error) {
+func (sysExportTemplateService *SysExportTemplateService) GetSysExportTemplateInfoList(ctx context.Context, info codegen.SysExportTemplateSearch) (list []codegen.SysExportTemplate, total int64, err error) {
 	limit := info.PageSize
 	offset := info.PageSize * (info.Page - 1)
 	// 创建db
-	db := global.KMA_DB.WithContext(ctx).Model(&system.SysExportTemplate{})
-	var sysExportTemplates []system.SysExportTemplate
+	db := global.KMA_DB.WithContext(ctx).Model(&codegen.SysExportTemplate{})
+	var sysExportTemplates []codegen.SysExportTemplate
 	// 如果有条件搜索 下方会自动创建搜索语句
 	if info.StartCreatedAt != nil && info.EndCreatedAt != nil {
 		db = db.Where("created_at BETWEEN ? AND ?", info.StartCreatedAt, info.EndCreatedAt)
@@ -133,7 +132,7 @@ func (sysExportTemplateService *SysExportTemplateService) ExportExcel(ctx contex
 	if err != nil {
 		return nil, "", fmt.Errorf("解析 params 参数失败: %v", err)
 	}
-	var template system.SysExportTemplate
+	var template codegen.SysExportTemplate
 	err = global.KMA_DB.WithContext(ctx).Preload("Conditions").Preload("JoinTemplate").First(&template, "template_id = ?", templateID).Error
 	if err != nil {
 		return nil, "", err
@@ -376,7 +375,7 @@ func (sysExportTemplateService *SysExportTemplateService) PreviewSQL(ctx context
 	paramsValues, _ := url.ParseQuery(params)
 
 	// 加载模板
-	var template system.SysExportTemplate
+	var template codegen.SysExportTemplate
 	err = global.KMA_DB.WithContext(ctx).Preload("Conditions").Preload("JoinTemplate").First(&template, "template_id = ?", templateID).Error
 	if err != nil {
 		return "", err
@@ -556,7 +555,7 @@ func (sysExportTemplateService *SysExportTemplateService) PreviewSQL(ctx context
 // ExportTemplate 导出Excel模板
 // Author [piexlmax](https://github.com/piexlmax)
 func (sysExportTemplateService *SysExportTemplateService) ExportTemplate(ctx context.Context, templateID string) (file *bytes.Buffer, name string, err error) {
-	var template system.SysExportTemplate
+	var template codegen.SysExportTemplate
 	err = global.KMA_DB.WithContext(ctx).First(&template, "template_id = ?", templateID).Error
 	if err != nil {
 		return nil, "", err

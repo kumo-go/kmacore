@@ -5,7 +5,9 @@ import (
 	"testing"
 
 	"github.com/kumo-go/kmacore/model/identity"
+	msettings "github.com/kumo-go/kmacore/model/settings"
 	setting "github.com/kumo-go/kmacore/model/settings"
+	"github.com/kumo-go/kmacore/service/settings"
 	"github.com/kumo-go/kmacore/utils/testutil"
 	"github.com/kumo-go/kutils/hashutil"
 )
@@ -22,8 +24,8 @@ func TestUserServiceRegisterSnapshotsForcePasswordChangePolicy(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			db := testutil.NewMemoryDB(t, &identity.SysUser{})
-			setSecurityConfigCache(setting.SysSecurityConfig{ForceNewUserChangePassword: tt.force})
-			t.Cleanup(func() { setSecurityConfigCache(identity.DefaultSecurityConfig()) })
+			settings.SetSecurityConfigCache(setting.SysSecurityConfig{ForceNewUserChangePassword: tt.force})
+			t.Cleanup(func() { settings.SetSecurityConfigCache(msettings.DefaultSecurityConfig()) })
 
 			created, err := UserServiceApp.Register(context.Background(), identity.SysUser{
 				Username: "new-user",

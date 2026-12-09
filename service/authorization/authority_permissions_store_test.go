@@ -167,7 +167,7 @@ func TestCloseGrantMenuAncestorsStopsAtMissingParent(t *testing.T) {
 	catalog := seedPermissionCatalog(t, db)
 	require.NoError(t, db.Delete(&authorization.SysBaseMenu{}, catalog.reportRoot.ID).Error)
 
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	require.NoError(t, err)
 	require.Equal(t, []uint{catalog.report.ID}, closeGrantMenuAncestors(idx, nil, []uint{catalog.reportBtn.ID}),
 		"祖先已被删除时补到断点为止，不报错也不写不存在的菜单")
@@ -192,7 +192,7 @@ func TestLoadRoleEffectiveIncludesGroupResourcesAndDerivedEntries(t *testing.T) 
 	require.NoError(t, db.Create(&authorization.SysPermissionGroupButton{PermissionGroupID: group.ID, ButtonID: catalog.reportBtn.ID}).Error)
 	require.NoError(t, db.Create(&authorization.SysAuthorityPermissionGroup{AuthorityId: testSuperAdminAuthorityID, PermissionGroupID: group.ID}).Error)
 
-	effective, err := loadRoleEffective(db, testSuperAdminAuthorityID)
+	effective, err := LoadRoleEffective(db, testSuperAdminAuthorityID)
 	require.NoError(t, err)
 	require.Contains(t, effective.MenuIDs, catalog.dashboard.ID)
 	require.Contains(t, effective.MenuIDs, catalog.report.ID)
@@ -202,7 +202,7 @@ func TestLoadRoleEffectiveIncludesGroupResourcesAndDerivedEntries(t *testing.T) 
 	require.Contains(t, effective.APIIDs, catalog.reportAPI.ID)
 
 	require.NoError(t, db.Model(&group).Update("enabled", false).Error)
-	effective, err = loadRoleEffective(db, testSuperAdminAuthorityID)
+	effective, err = LoadRoleEffective(db, testSuperAdminAuthorityID)
 	require.NoError(t, err)
 	require.NotContains(t, effective.APIIDs, catalog.reportAPI.ID)
 	require.NotContains(t, effective.MenuIDs, catalog.report.ID)

@@ -229,7 +229,7 @@ func (apiService *ApiService) GetAllApis(ctx context.Context, authorityID uint) 
 		return
 	}
 	// 严格模式下按角色的生效权限过滤：单独授权与权限组授予的 API 都可以继续下放。
-	effective, err := loadRoleEffective(global.KMA_DB.WithContext(ctx), authorityID)
+	effective, err := LoadRoleEffective(global.KMA_DB.WithContext(ctx), authorityID)
 	if err != nil {
 		return nil, err
 	}

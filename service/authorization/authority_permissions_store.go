@@ -41,7 +41,7 @@ func LockPermissionSourceMutation(ctx context.Context, db *gorm.DB) error {
 // individualPermissionResources 读取角色自己的授权，不含任何权限组贡献。
 func individualPermissionResources(db *gorm.DB, roleID uint) (authorization.PermissionResources, error) {
 	r := emptyPermissionResources()
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return r, err
 	}
@@ -114,7 +114,7 @@ func closeGrantMenuAncestors(idx permissionCatalogIndex, menuIDs, buttonIDs []ui
 // storeIndividualPermissionResources 全量覆盖角色自己的授权，只写旧三表。
 func storeIndividualPermissionResources(db *gorm.DB, roleID uint, resources authorization.PermissionResources) error {
 	resources = normalizePermissionResources(resources)
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return err
 	}
@@ -186,7 +186,7 @@ func EnsureRoleIndividualGrants(ctx context.Context, db *gorm.DB, roleID uint, a
 	if err != nil {
 		return false, err
 	}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return false, err
 	}
@@ -371,7 +371,7 @@ func ValidateRolePermissionSources(ctx context.Context, db *gorm.DB, actorID, ro
 	if err != nil {
 		return err
 	}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return err
 	}

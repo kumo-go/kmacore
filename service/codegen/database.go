@@ -1,16 +1,16 @@
-package system
+package codegen
 
 import (
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/response"
+	"github.com/kumo-go/kmacore/model/codegen"
 )
 
 type AutoCodeService struct{}
 
 type Database interface {
-	GetDB(businessDB string) (data []response.Db, err error)
-	GetTables(businessDB string, dbName string) (data []response.Table, err error)
-	GetColumn(businessDB string, tableName string, dbName string) (data []response.Column, err error)
+	GetDB(businessDB string) (data []codegen.Db, err error)
+	GetTables(businessDB string, dbName string) (data []codegen.Table, err error)
+	GetColumn(businessDB string, tableName string, dbName string) (data []codegen.Column, err error)
 }
 
 func (autoCodeService *AutoCodeService) Database(businessDB string) Database {

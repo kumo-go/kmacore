@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
-	model "github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/authorization"
+	"github.com/kumo-go/kmacore/model/codegen"
 	"github.com/kumo-go/kmacore/utils/testutil"
 )
 
@@ -52,7 +52,7 @@ func TestRemoveRejectsUnknownPluginType(t *testing.T) {
 
 func TestInitMenuReturnsParserError(t *testing.T) {
 	root := configurePluginSecurityTest(t)
-	testutil.NewMemoryDB(t, &model.SysBaseMenu{}, &model.SysBaseMenuParameter{}, &model.SysBaseMenuBtn{})
+	testutil.NewMemoryDB(t, &authorization.SysBaseMenu{}, &authorization.SysBaseMenuParameter{}, &authorization.SysBaseMenuBtn{})
 	path := filepath.Join(root, "server", "plugin", "announcement", "initialize", "menu.go")
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		t.Fatal(err)
@@ -61,14 +61,14 @@ func TestInitMenuReturnsParserError(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := AutoCodePlugin.InitMenu(context.Background(), request.InitMenu{PlugName: "announcement"}); err == nil {
+	if err := AutoCodePlugin.InitMenu(context.Background(), codegen.InitMenu{PlugName: "announcement"}); err == nil {
 		t.Fatal("InitMenu() error = nil, want parser error")
 	}
 }
 
 func TestInitAPIReturnsMissingArrayError(t *testing.T) {
 	root := configurePluginSecurityTest(t)
-	testutil.NewMemoryDB(t, &model.SysApi{})
+	testutil.NewMemoryDB(t, &authorization.SysApi{})
 	path := filepath.Join(root, "server", "plugin", "announcement", "initialize", "api.go")
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		t.Fatal(err)
@@ -77,7 +77,7 @@ func TestInitAPIReturnsMissingArrayError(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := AutoCodePlugin.InitAPI(context.Background(), request.InitApi{PlugName: "announcement"}); err == nil {
+	if err := AutoCodePlugin.InitAPI(context.Background(), codegen.InitApi{PlugName: "announcement"}); err == nil {
 		t.Fatal("InitAPI() error = nil, want missing SysApi array error")
 	}
 }

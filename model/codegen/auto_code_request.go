@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/authorization"
 	"github.com/pkg/errors"
 )
 
@@ -58,8 +59,8 @@ type DataSource struct {
 	HasDeletedAt bool   `json:"hasDeletedAt"`
 }
 
-func (r *AutoCode) Apis() []SysApi {
-	return []SysApi{
+func (r *AutoCode) Apis() []authorization.SysApi {
+	return []authorization.SysApi{
 		{
 			Path:        "/" + r.Abbreviation + "/" + "create" + r.StructName,
 			Description: "新增" + r.Description,
@@ -99,17 +100,17 @@ func (r *AutoCode) Apis() []SysApi {
 	}
 }
 
-func (r *AutoCode) Menu(template string) model.SysBaseMenu {
+func (r *AutoCode) Menu(template string) authorization.SysBaseMenu {
 	component := fmt.Sprintf("view/%s/%s/%s.vue", r.Package, r.PackageName, r.PackageName)
 	if template != "package" {
 		component = fmt.Sprintf("plugin/%s/view/%s.vue", r.Package, r.PackageName)
 	}
-	return model.SysBaseMenu{
+	return authorization.SysBaseMenu{
 		ParentId:  0,
 		Path:      r.Abbreviation,
 		Name:      r.Abbreviation,
 		Component: component,
-		Meta: model.Meta{
+		Meta: authorization.Meta{
 			Title: r.Description,
 		},
 	}

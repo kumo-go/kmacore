@@ -27,7 +27,7 @@ var MenuServiceApp = new(MenuService)
 func (menuService *MenuService) getMenuTreeMap(ctx context.Context, authorityId uint) (treeMap map[uint][]authorization.SysMenu, err error) {
 	treeMap = make(map[uint][]authorization.SysMenu)
 	db := global.KMA_DB.WithContext(ctx)
-	effective, err := loadRoleEffective(db, authorityId)
+	effective, err := LoadRoleEffective(db, authorityId)
 	if err != nil {
 		return nil, err
 	}
@@ -188,7 +188,7 @@ func (menuService *MenuService) getBaseMenuTreeMap(ctx context.Context, authorit
 	// 当开启了严格的树角色并且父角色不为0时需要进行菜单筛选。
 	// 筛选依据是角色生效菜单，操作者通过权限组获得的菜单同样可以继续下放。
 	if global.KMA_CONFIG.System.UseStrictAuth && parentAuthorityID != 0 {
-		effective, effectiveErr := loadRoleEffective(global.KMA_DB.WithContext(ctx), authorityID)
+		effective, effectiveErr := LoadRoleEffective(global.KMA_DB.WithContext(ctx), authorityID)
 		if effectiveErr != nil {
 			return nil, effectiveErr
 		}
@@ -306,7 +306,7 @@ func (menuService *MenuService) SetMenuAuthorities(ctx context.Context, actorID,
 //
 //	Author [SliverHorn](https://github.com/SliverHorn)
 func (menuService *MenuService) UserAuthorityDefaultRouter(ctx context.Context, user *identity.SysUser) {
-	effective, err := loadRoleEffective(global.KMA_DB.WithContext(ctx), user.AuthorityId)
+	effective, err := LoadRoleEffective(global.KMA_DB.WithContext(ctx), user.AuthorityId)
 	if err != nil {
 		return
 	}

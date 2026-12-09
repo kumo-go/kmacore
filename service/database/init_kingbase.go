@@ -1,4 +1,4 @@
-package system
+package database
 
 import (
 	"context"
@@ -7,12 +7,12 @@ import (
 
 	kingbase "github.com/heqiang6/gorm-kingbase-driver"
 	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/database"
 
 	"github.com/google/uuid"
 	"github.com/gookit/color"
 	"github.com/kumo-go/kmacore/config"
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
 	"gorm.io/gorm"
 )
 
@@ -37,7 +37,7 @@ func (h KingbaseInitHandler) WriteConfig(ctx context.Context) error {
 	return global.KMA_VP.WriteConfig()
 }
 
-func (h KingbaseInitHandler) EnsureDB(ctx context.Context, conf *request.InitDB) (context.Context, error) {
+func (h KingbaseInitHandler) EnsureDB(ctx context.Context, conf *database.InitDB) (context.Context, error) {
 	if dbType, ok := ctx.Value("dbtype").(string); !ok || dbType != Kingbase {
 		return ctx, ErrDBTypeMismatch
 	}

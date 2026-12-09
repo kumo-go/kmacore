@@ -5,13 +5,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/identity"
+	"github.com/kumo-go/kmacore/model/settings"
 	"github.com/kumo-go/kmacore/utils/testutil"
 )
 
 func TestIsPasswordExpired(t *testing.T) {
 	now := time.Date(2026, 6, 25, 0, 0, 0, 0, time.UTC)
-	cfg := system.SysSecurityConfig{PwdExpireEnable: true, PwdExpireDays: 90}
+	cfg := settings.SysSecurityConfig{PwdExpireEnable: true, PwdExpireDays: 90}
 
 	old := now.AddDate(0, 0, -100)
 	recent := now.AddDate(0, 0, -10)
@@ -25,7 +26,7 @@ func TestIsPasswordExpired(t *testing.T) {
 	if IsPasswordExpired(context.Background(), nil, cfg, now) {
 		t.Fatalf("nil time should be not expired")
 	}
-	off := system.SysSecurityConfig{PwdExpireEnable: false, PwdExpireDays: 90}
+	off := settings.SysSecurityConfig{PwdExpireEnable: false, PwdExpireDays: 90}
 	if IsPasswordExpired(context.Background(), &old, off, now) {
 		t.Fatalf("disabled config should be not expired")
 	}
@@ -37,25 +38,25 @@ func TestShouldForcePasswordChange(t *testing.T) {
 
 	tests := []struct {
 		name string
-		user system.SysUser
-		cfg  system.SysSecurityConfig
+		user identity.SysUser
+		cfg  settings.SysSecurityConfig
 		want bool
 	}{
 		{
 			name: "new user obligation",
-			user: system.SysUser{MustChangePassword: true},
+			user: identity.SysUser{MustChangePassword: true},
 			want: true,
 		},
 		{
 			name: "expired password",
-			user: system.SysUser{PasswordUpdatedAt: &expired},
-			cfg:  system.SysSecurityConfig{PwdExpireEnable: true, PwdExpireDays: 30},
+			user: identity.SysUser{PasswordUpdatedAt: &expired},
+			cfg:  settings.SysSecurityConfig{PwdExpireEnable: true, PwdExpireDays: 30},
 			want: true,
 		},
 		{
 			name: "no obligation",
-			user: system.SysUser{PasswordUpdatedAt: &now},
-			cfg:  system.SysSecurityConfig{PwdExpireEnable: true, PwdExpireDays: 30},
+			user: identity.SysUser{PasswordUpdatedAt: &now},
+			cfg:  settings.SysSecurityConfig{PwdExpireEnable: true, PwdExpireDays: 30},
 			want: false,
 		},
 	}
@@ -72,7 +73,7 @@ func TestShouldForcePasswordChange(t *testing.T) {
 
 func TestLockCounting(t *testing.T) {
 	testutil.InitMemoryCache(t, 0)
-	cfg := system.SysSecurityConfig{LockEnable: true, LockThreshold: 3, LockDuration: 30}
+	cfg := settings.SysSecurityConfig{LockEnable: true, LockThreshold: 3, LockDuration: 30}
 	user := "locktester"
 	ctx := context.Background()
 

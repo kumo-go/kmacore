@@ -1,12 +1,12 @@
-package system
+package codegen
 
 import (
 	"context"
 	"errors"
 	"testing"
 
-	"github.com/kumo-go/kmacore/model/request"
-	model "github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/authorization"
+	"github.com/kumo-go/kmacore/model/codegen"
 	"github.com/kumo-go/kmacore/utils/testutil"
 	"gorm.io/gorm"
 )
@@ -14,16 +14,16 @@ import (
 func newAutoCodePersistenceDB(t *testing.T) *gorm.DB {
 	t.Helper()
 	return testutil.NewMemoryDBWithoutGlobal(t,
-		&model.SysApi{},
-		&model.SysBaseMenu{},
-		&model.SysBaseMenuBtn{},
-		&model.SysExportTemplate{},
-		&model.SysAutoCodeHistory{},
+		&authorization.SysApi{},
+		&authorization.SysBaseMenu{},
+		&authorization.SysBaseMenuBtn{},
+		&codegen.SysExportTemplate{},
+		&codegen.SysAutoCodeHistory{},
 	)
 }
 
-func validAutoCodePersistenceInfo() request.AutoCode {
-	return request.AutoCode{
+func validAutoCodePersistenceInfo() codegen.AutoCode {
+	return codegen.AutoCode{
 		Package:             "example",
 		TableName:           "orders",
 		BusinessDB:          "business",
@@ -36,7 +36,7 @@ func validAutoCodePersistenceInfo() request.AutoCode {
 		AutoCreateMenuToSql: true,
 		AutoCreateBtnAuth:   true,
 		HasExcel:            true,
-		Fields: []*request.AutoCodeField{
+		Fields: []*codegen.AutoCodeField{
 			{ColumnName: "number", FieldDesc: "订单号", Excel: true},
 		},
 	}
@@ -70,11 +70,11 @@ func TestPersistAutoCodeMetadataRollsBackAllRowsWhenHistoryFails(t *testing.T) {
 	if !errors.Is(err, wantFailure) {
 		t.Fatalf("persistAutoCodeMetadata() error = %v, want %v", err, wantFailure)
 	}
-	assertAutoCodeTableCount(t, db, &model.SysApi{}, 0)
-	assertAutoCodeTableCount(t, db, &model.SysBaseMenu{}, 0)
-	assertAutoCodeTableCount(t, db, &model.SysBaseMenuBtn{}, 0)
-	assertAutoCodeTableCount(t, db, &model.SysExportTemplate{}, 0)
-	assertAutoCodeTableCount(t, db, &model.SysAutoCodeHistory{}, 0)
+	assertAutoCodeTableCount(t, db, &authorization.SysApi{}, 0)
+	assertAutoCodeTableCount(t, db, &authorization.SysBaseMenu{}, 0)
+	assertAutoCodeTableCount(t, db, &authorization.SysBaseMenuBtn{}, 0)
+	assertAutoCodeTableCount(t, db, &codegen.SysExportTemplate{}, 0)
+	assertAutoCodeTableCount(t, db, &codegen.SysAutoCodeHistory{}, 0)
 }
 
 func TestPersistAutoCodeMetadataCommitsCompleteCreateSet(t *testing.T) {
@@ -84,13 +84,13 @@ func TestPersistAutoCodeMetadataCommitsCompleteCreateSet(t *testing.T) {
 	if err := persistAutoCodeMetadata(context.Background(), db, info, "package", info.History()); err != nil {
 		t.Fatalf("persistAutoCodeMetadata() error = %v", err)
 	}
-	assertAutoCodeTableCount(t, db, &model.SysApi{}, int64(len(info.Apis())))
-	assertAutoCodeTableCount(t, db, &model.SysBaseMenu{}, 1)
-	assertAutoCodeTableCount(t, db, &model.SysBaseMenuBtn{}, 8)
-	assertAutoCodeTableCount(t, db, &model.SysExportTemplate{}, 1)
-	assertAutoCodeTableCount(t, db, &model.SysAutoCodeHistory{}, 1)
+	assertAutoCodeTableCount(t, db, &authorization.SysApi{}, int64(len(info.Apis())))
+	assertAutoCodeTableCount(t, db, &authorization.SysBaseMenu{}, 1)
+	assertAutoCodeTableCount(t, db, &authorization.SysBaseMenuBtn{}, 8)
+	assertAutoCodeTableCount(t, db, &codegen.SysExportTemplate{}, 1)
+	assertAutoCodeTableCount(t, db, &codegen.SysAutoCodeHistory{}, 1)
 
-	var history model.SysAutoCodeHistory
+	var history codegen.SysAutoCodeHistory
 	if err := db.First(&history).Error; err != nil {
 		t.Fatalf("load history: %v", err)
 	}
@@ -101,7 +101,7 @@ func TestPersistAutoCodeMetadataCommitsCompleteCreateSet(t *testing.T) {
 		t.Fatalf("history relation IDs = menu:%d export:%d, want non-zero", history.MenuID, history.ExportTemplateID)
 	}
 	var orphanButtons int64
-	if err := db.Model(&model.SysBaseMenuBtn{}).Where("sys_base_menu_id = ?", 0).Count(&orphanButtons).Error; err != nil {
+	if err := db.Model(&authorization.SysBaseMenuBtn{}).Where("sys_base_menu_id = ?", 0).Count(&orphanButtons).Error; err != nil {
 		t.Fatalf("count orphan menu buttons: %v", err)
 	}
 	if orphanButtons != 0 {
@@ -123,8 +123,8 @@ func TestPersistAutoCodeMetadataReusesExactMenu(t *testing.T) {
 	if err := persistAutoCodeMetadata(context.Background(), db, info, "package", info.History()); err != nil {
 		t.Fatalf("persistAutoCodeMetadata() error = %v", err)
 	}
-	assertAutoCodeTableCount(t, db, &model.SysBaseMenu{}, 1)
-	var history model.SysAutoCodeHistory
+	assertAutoCodeTableCount(t, db, &authorization.SysBaseMenu{}, 1)
+	var history codegen.SysAutoCodeHistory
 	if err := db.First(&history).Error; err != nil {
 		t.Fatalf("load history: %v", err)
 	}
@@ -146,7 +146,7 @@ func TestPersistAutoCodeMetadataContinuesAfterRequestCancellation(t *testing.T) 
 	if err := persistAutoCodeMetadata(createCtx, db, info, "package", info.History()); err != nil {
 		t.Fatalf("persistAutoCodeMetadata() after request cancellation error = %v", err)
 	}
-	assertAutoCodeTableCount(t, db, &model.SysAutoCodeHistory{}, 1)
+	assertAutoCodeTableCount(t, db, &codegen.SysAutoCodeHistory{}, 1)
 }
 
 func TestPersistAutoCodeMetadataRejectsSameNameDifferentMenu(t *testing.T) {
@@ -162,10 +162,10 @@ func TestPersistAutoCodeMetadataRejectsSameNameDifferentMenu(t *testing.T) {
 	if !errors.Is(err, errAutoCodeMenuConflict) {
 		t.Fatalf("persistAutoCodeMetadata() error = %v, want %v", err, errAutoCodeMenuConflict)
 	}
-	assertAutoCodeTableCount(t, db, &model.SysApi{}, 0)
-	assertAutoCodeTableCount(t, db, &model.SysExportTemplate{}, 0)
-	assertAutoCodeTableCount(t, db, &model.SysAutoCodeHistory{}, 0)
-	assertAutoCodeTableCount(t, db, &model.SysBaseMenu{}, 1)
+	assertAutoCodeTableCount(t, db, &authorization.SysApi{}, 0)
+	assertAutoCodeTableCount(t, db, &codegen.SysExportTemplate{}, 0)
+	assertAutoCodeTableCount(t, db, &codegen.SysAutoCodeHistory{}, 0)
+	assertAutoCodeTableCount(t, db, &authorization.SysBaseMenu{}, 1)
 }
 
 func TestAutoCodeHistoryPreservesAbbreviation(t *testing.T) {

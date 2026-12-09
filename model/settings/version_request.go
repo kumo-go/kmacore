@@ -5,7 +5,7 @@ import (
 
 	"github.com/kumo-go/kmacore/model/authorization"
 	"github.com/kumo-go/kmacore/model/common"
-	dictonary "github.com/kumo-go/kmacore/model/dictionary"
+	dictionary "github.com/kumo-go/kmacore/model/dictionary"
 )
 
 type SysVersionSearch struct {
@@ -30,7 +30,7 @@ type ImportVersionRequest struct {
 	VersionInfo      VersionInfo                 `json:"version" binding:"required"` // 版本信息
 	ExportMenu       []authorization.SysBaseMenu `json:"menus"`                      // 菜单数据，直接复用SysBaseMenu
 	ExportApi        []authorization.SysApi      `json:"apis"`                       // API数据，直接复用SysApi
-	ExportDictionary []dictonary.SysDictionary   `json:"dictionaries"`               // 字典数据，直接复用SysDictionary
+	ExportDictionary []dictionary.SysDictionary  `json:"dictionaries"`               // 字典数据，直接复用SysDictionary
 }
 
 // VersionInfo 版本信息结构体

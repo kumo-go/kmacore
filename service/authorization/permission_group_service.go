@@ -46,7 +46,7 @@ func validatePermissionGroup(db *gorm.DB, actorID uint, draft authorization.Perm
 	if count > 0 {
 		return authorization.PermissionGroupDetail{}, errors.New("权限组编码已存在")
 	}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return authorization.PermissionGroupDetail{}, err
 	}
@@ -136,7 +136,7 @@ func previewPermissionGroup(db *gorm.DB, actorID uint, draft authorization.Permi
 		return preview, err
 	}
 	preview.Group.AuthorityCount = int64(len(ids))
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return preview, err
 	}
@@ -180,7 +180,7 @@ func (s *PermissionGroupService) Get(ctx context.Context, actor, id uint) (autho
 		if err != nil {
 			return err
 		}
-		idx, err := permissionIndex(tx)
+		idx, err := PermissionIndex(tx)
 		if err != nil {
 			return err
 		}
@@ -213,7 +213,7 @@ func (s *PermissionGroupService) List(ctx context.Context, actor uint, search au
 	if err := query.Order("sort ASC, id ASC").Find(&groups).Error; err != nil {
 		return nil, 0, err
 	}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -348,7 +348,7 @@ func (s *PermissionGroupService) Copy(ctx context.Context, actor uint, draft aut
 	if err != nil {
 		return detail, err
 	}
-	idx, err := permissionIndex(permissionDB(ctx))
+	idx, err := PermissionIndex(permissionDB(ctx))
 	if err != nil {
 		return detail, err
 	}
@@ -406,7 +406,7 @@ func (s *PermissionGroupService) Delete(ctx context.Context, actor uint, draft a
 		if err != nil {
 			return err
 		}
-		idx, err := permissionIndex(tx)
+		idx, err := PermissionIndex(tx)
 		if err != nil {
 			return err
 		}

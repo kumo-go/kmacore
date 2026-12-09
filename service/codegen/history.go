@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -10,14 +10,14 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kumo-go/kmacore/model/codegen"
+	"github.com/kumo-go/kmacore/service/authorization"
 	"github.com/kumo-go/kmacore/utils/ast"
 	"github.com/pkg/errors"
 
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/logger"
 	"github.com/kumo-go/kmacore/model/common"
-	request "github.com/kumo-go/kmacore/model/request"
-	model "github.com/kumo-go/kmacore/model/system"
 	"github.com/kumo-go/kmacore/utils"
 )
 
@@ -28,7 +28,7 @@ type autoCodeHistory struct{}
 // Create 创建代码生成器历史记录
 // Author [SliverHorn](https://github.com/SliverHorn)
 // Author [songzhibin97](https://github.com/songzhibin97)
-func (s *autoCodeHistory) Create(ctx context.Context, info request.SysAutoHistoryCreate) error {
+func (s *autoCodeHistory) Create(ctx context.Context, info codegen.SysAutoHistoryCreate) error {
 	create := info.Create()
 	err := global.KMA_DB.WithContext(ctx).Create(&create).Error
 	if err != nil {
@@ -42,7 +42,7 @@ func (s *autoCodeHistory) Create(ctx context.Context, info request.SysAutoHistor
 // Author [songzhibin97](https://github.com/songzhibin97)
 func (s *autoCodeHistory) First(ctx context.Context, info common.GetById) (string, error) {
 	var meta string
-	err := global.KMA_DB.WithContext(ctx).Model(model.SysAutoCodeHistory{}).Where("id = ?", info.ID).Pluck("request", &meta).Error
+	err := global.KMA_DB.WithContext(ctx).Model(codegen.SysAutoCodeHistory{}).Where("id = ?", info.ID).Pluck("request", &meta).Error
 	if err != nil {
 		return "", errors.Wrap(err, "获取失败!")
 	}
@@ -54,34 +54,34 @@ func (s *autoCodeHistory) First(ctx context.Context, info common.GetById) (strin
 // Author [songzhibin97](https://github.com/songzhibin97)
 func (s *autoCodeHistory) Repeat(ctx context.Context, businessDB, structName, abbreviation, Package string) bool {
 	var count int64
-	global.KMA_DB.WithContext(ctx).Model(&model.SysAutoCodeHistory{}).Where("business_db = ? and (struct_name = ? OR abbreviation = ?) and package = ? and flag = ?", businessDB, structName, abbreviation, Package, 0).Count(&count)
+	global.KMA_DB.WithContext(ctx).Model(&codegen.SysAutoCodeHistory{}).Where("business_db = ? and (struct_name = ? OR abbreviation = ?) and package = ? and flag = ?", businessDB, structName, abbreviation, Package, 0).Count(&count)
 	return count > 0
 }
 
 // RollBack 回滚
 // Author [SliverHorn](https://github.com/SliverHorn)
 // Author [songzhibin97](https://github.com/songzhibin97)
-func (s *autoCodeHistory) RollBack(ctx context.Context, info request.SysAutoHistoryRollBack) error {
-	var history model.SysAutoCodeHistory
+func (s *autoCodeHistory) RollBack(ctx context.Context, info codegen.SysAutoHistoryRollBack) error {
+	var history codegen.SysAutoCodeHistory
 	err := global.KMA_DB.WithContext(ctx).Where("id = ?", info.ID).First(&history).Error
 	if err != nil {
 		return err
 	}
 	if history.ExportTemplateID != 0 {
-		err = global.KMA_DB.WithContext(ctx).Delete(&model.SysExportTemplate{}, "id = ?", history.ExportTemplateID).Error
+		err = global.KMA_DB.WithContext(ctx).Delete(&codegen.SysExportTemplate{}, "id = ?", history.ExportTemplateID).Error
 		if err != nil {
 			return err
 		}
 	}
 	if info.DeleteApi {
 		ids := info.ApiIds(history)
-		err = ApiServiceApp.DeleteApisByIds(ctx, ids)
+		err = authorization.ApiServiceApp.DeleteApisByIds(ctx, ids)
 		if err != nil {
 			logger.WithCtx(ctx).Mod("biz").Err(err).Error("ClearTag DeleteApiByIds:")
 		}
 	} // 清除API表
 	if info.DeleteMenu {
-		err = BaseMenuServiceApp.DeleteBaseMenu(ctx, int(history.MenuID))
+		err = authorization.BaseMenuServiceApp.DeleteBaseMenu(ctx, int(history.MenuID))
 		if err != nil {
 			return errors.Wrap(err, "删除菜单失败!")
 		}
@@ -174,7 +174,7 @@ func (s *autoCodeHistory) RollBack(ctx context.Context, info request.SysAutoHist
 			return errors.Wrapf(err, "[src:%s][dst:%s]文件移动失败!", value, removePath)
 		}
 	} // 移动文件
-	err = global.KMA_DB.WithContext(ctx).Model(&model.SysAutoCodeHistory{}).Where("id = ?", info.ID).Update("flag", 1).Error
+	err = global.KMA_DB.WithContext(ctx).Model(&codegen.SysAutoCodeHistory{}).Where("id = ?", info.ID).Update("flag", 1).Error
 	if err != nil {
 		return errors.Wrap(err, "更新失败!")
 	}
@@ -185,7 +185,7 @@ func (s *autoCodeHistory) RollBack(ctx context.Context, info request.SysAutoHist
 // Author [SliverHorn](https://github.com/SliverHorn)
 // Author [songzhibin97](https://github.com/songzhibin97)
 func (s *autoCodeHistory) Delete(ctx context.Context, info common.GetById) error {
-	err := global.KMA_DB.WithContext(ctx).Where("id = ?", info.Uint()).Delete(&model.SysAutoCodeHistory{}).Error
+	err := global.KMA_DB.WithContext(ctx).Where("id = ?", info.Uint()).Delete(&codegen.SysAutoCodeHistory{}).Error
 	if err != nil {
 		return errors.Wrap(err, "删除失败!")
 	}
@@ -195,9 +195,9 @@ func (s *autoCodeHistory) Delete(ctx context.Context, info common.GetById) error
 // GetList 获取系统历史数据
 // Author [SliverHorn](https://github.com/SliverHorn)
 // Author [songzhibin97](https://github.com/songzhibin97)
-func (s *autoCodeHistory) GetList(ctx context.Context, info common.PageInfo) (list []model.SysAutoCodeHistory, total int64, err error) {
-	var entities []model.SysAutoCodeHistory
-	db := global.KMA_DB.WithContext(ctx).Model(&model.SysAutoCodeHistory{})
+func (s *autoCodeHistory) GetList(ctx context.Context, info common.PageInfo) (list []codegen.SysAutoCodeHistory, total int64, err error) {
+	var entities []codegen.SysAutoCodeHistory
+	db := global.KMA_DB.WithContext(ctx).Model(&codegen.SysAutoCodeHistory{})
 	err = db.Count(&total).Error
 	if err != nil {
 		return nil, total, err

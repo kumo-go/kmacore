@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -8,8 +8,7 @@ import (
 	"testing"
 
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
-	model "github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/codegen"
 	utilsAst "github.com/kumo-go/kmacore/utils/ast"
 )
 
@@ -32,7 +31,7 @@ func TestPluginInitializeGormInjectionCarriesBusinessDB(t *testing.T) {
 		global.KMA_CONFIG.AutoCode.Module = oldModule
 	}()
 
-	info := request.AutoCode{
+	info := codegen.AutoCode{
 		Package:         "demoPlugin",
 		PackageName:     "demo",
 		HumpPackageName: "demo",
@@ -41,7 +40,7 @@ func TestPluginInitializeGormInjectionCarriesBusinessDB(t *testing.T) {
 		BusinessDB:      "bizdb",
 		GenerateServer:  true,
 	}
-	entity := model.SysAutoCodePackage{
+	entity := codegen.SysAutoCodePackage{
 		Template:    "plugin",
 		PackageName: info.Package,
 	}

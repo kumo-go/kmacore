@@ -31,7 +31,6 @@ func (authorityService *AuthorityService) CreateAuthority(ctx context.Context, a
 	}
 	auth.PermissionRevision = 0
 	auth.SysBaseMenus = nil
-	auth.Users = nil
 	auth.Children = nil
 	err = authorization.WithPermissionPublication([]uint{auth.AuthorityId}, func() error {
 		return global.KMA_DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
@@ -86,7 +85,6 @@ func (authorityService *AuthorityService) CopyAuthority(ctx context.Context, act
 	}
 	auth := copyInfo.Authority
 	auth.SysBaseMenus = nil
-	auth.Users = nil
 	auth.Children = nil
 	auth.PermissionRevision = 0
 	err = authorization.WithPermissionPublication([]uint{auth.AuthorityId}, func() error {
@@ -163,7 +161,7 @@ func (authorityService *AuthorityService) UpdateAuthority(ctx context.Context, a
 			}
 			if auth.DefaultRouter != "" {
 				// 生效菜单包含单独授权与权限组，默认首页两者都算已授权。
-				effective, err := loadRoleEffective(tx, auth.AuthorityId)
+				effective, err := LoadRoleEffective(tx, auth.AuthorityId)
 				if err != nil {
 					return err
 				}

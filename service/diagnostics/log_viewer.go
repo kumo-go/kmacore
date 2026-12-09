@@ -1,4 +1,4 @@
-package system
+package diagnostics
 
 import (
 	"bytes"
@@ -15,8 +15,7 @@ import (
 	"time"
 
 	"github.com/kumo-go/kmacore/global"
-	systemReq "github.com/kumo-go/kmacore/model/request"
-	systemRes "github.com/kumo-go/kmacore/model/response"
+	"github.com/kumo-go/kmacore/model/diagnostics"
 )
 
 const (
@@ -36,8 +35,8 @@ var (
 
 type LogViewerService struct{}
 
-func (s *LogViewerService) ListDates(ctx context.Context, month string) (result systemRes.LogDateList, err error) {
-	result = systemRes.LogDateList{Month: month, Dates: make([]systemRes.LogDateItem, 0)}
+func (s *LogViewerService) ListDates(ctx context.Context, month string) (result diagnostics.LogDateList, err error) {
+	result = diagnostics.LogDateList{Month: month, Dates: make([]diagnostics.LogDateItem, 0)}
 	if err = validateLogMonth(month); err != nil {
 		return result, err
 	}
@@ -72,7 +71,7 @@ func (s *LogViewerService) ListDates(ctx context.Context, month string) (result 
 		if count == 0 {
 			continue
 		}
-		result.Dates = append(result.Dates, systemRes.LogDateItem{Date: entry.Name(), FileCount: count})
+		result.Dates = append(result.Dates, diagnostics.LogDateItem{Date: entry.Name(), FileCount: count})
 	}
 
 	sort.Slice(result.Dates, func(i, j int) bool {
@@ -81,8 +80,8 @@ func (s *LogViewerService) ListDates(ctx context.Context, month string) (result 
 	return result, nil
 }
 
-func (s *LogViewerService) ListFiles(ctx context.Context, date string) (result systemRes.LogFileList, err error) {
-	result = systemRes.LogFileList{Date: date, Files: make([]systemRes.LogFileItem, 0)}
+func (s *LogViewerService) ListFiles(ctx context.Context, date string) (result diagnostics.LogFileList, err error) {
+	result = diagnostics.LogFileList{Date: date, Files: make([]diagnostics.LogFileItem, 0)}
 	if err = validateLogDate(date); err != nil {
 		return result, err
 	}
@@ -141,7 +140,7 @@ func (s *LogViewerService) ListFiles(ctx context.Context, date string) (result s
 		if !fileInfo.Mode().IsRegular() {
 			return nil
 		}
-		result.Files = append(result.Files, systemRes.LogFileItem{
+		result.Files = append(result.Files, diagnostics.LogFileItem{
 			Path:       path,
 			Name:       entry.Name(),
 			Size:       fileInfo.Size(),
@@ -159,7 +158,7 @@ func (s *LogViewerService) ListFiles(ctx context.Context, date string) (result s
 	return result, nil
 }
 
-func (s *LogViewerService) ReadContent(ctx context.Context, query systemReq.LogContentQuery) (result systemRes.LogContent, err error) {
+func (s *LogViewerService) ReadContent(ctx context.Context, query diagnostics.LogContentQuery) (result diagnostics.LogContent, err error) {
 	result.Date = query.Date
 	result.Path = query.Path
 	if err = ctx.Err(); err != nil {

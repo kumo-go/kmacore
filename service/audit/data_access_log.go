@@ -77,7 +77,7 @@ func (s *DataAccessLogService) startWriter() {
 }
 
 // GetDataAccessLogList 分页查询审计日志
-func (s *DataAccessLogService) GetDataAccessLogList(ctx context.Context, info audit.SysDataAccessLogSearch) (list []system.SysDataAccessLog, total int64, err error) {
+func (s *DataAccessLogService) GetDataAccessLogList(ctx context.Context, info audit.SysDataAccessLogSearch) (list []audit.SysDataAccessLog, total int64, err error) {
 	limit, offset := info.LimitOffset()
 	db := global.KMA_DB.WithContext(ctx).Model(&audit.SysDataAccessLog{})
 	if info.EventType != "" {

@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -7,12 +7,12 @@ import (
 	"text/template"
 
 	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/model/codegen"
 	"github.com/kumo-go/kmacore/model/common"
-	"github.com/kumo-go/kmacore/model/request"
 	"github.com/kumo-go/kmacore/utils/autocode"
 )
 
-func (s *autoCodeTemplate) CreateMcp(ctx context.Context, info request.AutoMcpTool) (toolFilePath string, err error) {
+func (s *autoCodeTemplate) CreateMcp(ctx context.Context, info codegen.AutoMcpTool) (toolFilePath string, err error) {
 	mcpTemplatePath := filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "resource", "mcp", "tools.tpl")
 	mcpToolPath := filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "mcp")
 

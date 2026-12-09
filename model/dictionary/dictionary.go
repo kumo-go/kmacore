@@ -1,5 +1,5 @@
 // 自动生成模板SysDictionary
-package dictonary
+package dictionary
 
 import "github.com/kumo-go/kmacore/kgorm"
 

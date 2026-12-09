@@ -1,4 +1,4 @@
-package system
+package database
 
 import (
 	"context"
@@ -6,13 +6,13 @@ import (
 	"path/filepath"
 
 	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/database"
 	dm "github.com/nfjBill/gorm-driver-dm"
 
 	"github.com/google/uuid"
 	"github.com/gookit/color"
 	"github.com/kumo-go/kmacore/config"
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
 	"gorm.io/gorm"
 )
 
@@ -37,7 +37,7 @@ func (h DmInitHandler) WriteConfig(ctx context.Context) error {
 	return global.KMA_VP.WriteConfig()
 }
 
-func (h DmInitHandler) EnsureDB(ctx context.Context, conf *request.InitDB) (context.Context, error) {
+func (h DmInitHandler) EnsureDB(ctx context.Context, conf *database.InitDB) (context.Context, error) {
 	if dbType, ok := ctx.Value("dbtype").(string); !ok || dbType != Dm {
 		return ctx, ErrDBTypeMismatch
 	}

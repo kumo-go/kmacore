@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/kumo-go/kmacore/global"
+	"github.com/kumo-go/kmacore/kgorm"
 	"github.com/kumo-go/kmacore/model/media"
-	pgorm "github.com/kumo-go/kmacore/pkg/gorm"
 	"github.com/kumo-go/kmacore/utils/upload"
 	"github.com/kumo-go/kutils/fileutil"
 	"github.com/kumo-go/kutils/hashutil"
@@ -76,7 +76,7 @@ func (e *FileUploadAndDownloadService) DeleteFile(ctx context.Context, file medi
 // 任一失败收集到 failedIDs 返回，不中断其余删除。
 func (e *FileUploadAndDownloadService) DeleteFiles(ctx context.Context, ids []uint) (failedIDs []uint, err error) {
 	for _, id := range ids {
-		if delErr := e.DeleteFile(ctx, media.FileUploadAndDownload{KMA_MODEL: pgorm.KMA_MODEL{ID: id}}); delErr != nil {
+		if delErr := e.DeleteFile(ctx, media.FileUploadAndDownload{KMA_MODEL: kgorm.KMA_MODEL{ID: id}}); delErr != nil {
 			failedIDs = append(failedIDs, id)
 		}
 	}

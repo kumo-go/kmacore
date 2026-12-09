@@ -94,7 +94,7 @@ func (s *AuthorityPermissionService) Catalog(ctx context.Context, actor uint) (a
 		return authorization.PermissionCatalog{}, err
 	}
 	catalog := authorization.PermissionCatalog{APIs: []authorization.SysApi{}, Menus: []authorization.SysBaseMenu{}}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return catalog, err
 	}
@@ -122,7 +122,7 @@ func (s *AuthorityPermissionService) Catalog(ctx context.Context, actor uint) (a
 	strict := global.KMA_CONFIG.System.UseStrictAuth && (role.ParentId == nil || *role.ParentId != 0)
 	apiAllowed, menuAllowed, buttonAllowed := map[string]bool{}, map[uint]bool{}, map[uint]bool{}
 	if strict {
-		actorEffective, err := loadRoleEffective(db, actor)
+		actorEffective, err := LoadRoleEffective(db, actor)
 		if err != nil {
 			return catalog, err
 		}
@@ -175,7 +175,7 @@ func (s *AuthorityPermissionService) Catalog(ctx context.Context, actor uint) (a
 		return result
 	}
 	catalog.Menus = build(0, map[uint]bool{})
-	latest, err := permissionIndex(db)
+	latest, err := PermissionIndex(db)
 	if err != nil {
 		return catalog, err
 	}
@@ -219,7 +219,7 @@ func mutateDirectPermissions(ctx context.Context, actor, roleID uint, mutate fun
 
 func (s *AuthorityPermissionService) SetDirectAPIs(ctx context.Context, actor, roleID uint, apis []authorization.CasbinInfo) error {
 	return mutateDirectPermissions(ctx, actor, roleID, func(db *gorm.DB, r authorization.PermissionResources) (authorization.PermissionResources, error) {
-		idx, err := permissionIndex(db)
+		idx, err := PermissionIndex(db)
 		if err != nil {
 			return r, err
 		}
@@ -249,7 +249,7 @@ func (s *AuthorityPermissionService) SetDirectMenus(ctx context.Context, actor, 
 
 func (s *AuthorityPermissionService) SetDirectButtons(ctx context.Context, actor, roleID, menuID uint, ids []uint) error {
 	return mutateDirectPermissions(ctx, actor, roleID, func(db *gorm.DB, r authorization.PermissionResources) (authorization.PermissionResources, error) {
-		idx, err := permissionIndex(db)
+		idx, err := PermissionIndex(db)
 		if err != nil {
 			return r, err
 		}

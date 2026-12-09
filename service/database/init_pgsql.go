@@ -1,4 +1,4 @@
-package system
+package database
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
+	"github.com/kumo-go/kmacore/model/database"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -41,7 +41,7 @@ func (h PgsqlInitHandler) WriteConfig(ctx context.Context) error {
 }
 
 // EnsureDB 创建数据库并初始化 pg
-func (h PgsqlInitHandler) EnsureDB(ctx context.Context, conf *request.InitDB) (next context.Context, err error) {
+func (h PgsqlInitHandler) EnsureDB(ctx context.Context, conf *database.InitDB) (next context.Context, err error) {
 	if s, ok := ctx.Value("dbtype").(string); !ok || s != "pgsql" {
 		return ctx, ErrDBTypeMismatch
 	}

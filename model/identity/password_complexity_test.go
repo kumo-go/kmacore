@@ -2,11 +2,13 @@ package identity
 
 import (
 	"testing"
+
+	"github.com/kumo-go/kmacore/model/settings"
 )
 
 func TestValidatePasswordComplexity(t *testing.T) {
-	base := SysSecurityConfig{PwdMinLength: 8}
-	all := SysSecurityConfig{
+	base := settings.SysSecurityConfig{PwdMinLength: 8}
+	all := settings.SysSecurityConfig{
 		PwdMinLength:      8,
 		PwdRequireUpper:   true,
 		PwdRequireLower:   true,
@@ -16,7 +18,7 @@ func TestValidatePasswordComplexity(t *testing.T) {
 	cases := []struct {
 		name    string
 		pwd     string
-		cfg     SysSecurityConfig
+		cfg     settings.SysSecurityConfig
 		wantErr bool
 	}{
 		{"too short", "Ab1!", base, true},

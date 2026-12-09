@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -6,14 +6,13 @@ import (
 	"testing"
 
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
-	model "github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/codegen"
 )
 
 func Test_autoCodePackage_Create(t *testing.T) {
 	type args struct {
 		ctx  context.Context
-		info *request.SysAutoCodePackageCreate
+		info *codegen.SysAutoCodePackageCreate
 	}
 	tests := []struct {
 		name    string
@@ -24,7 +23,7 @@ func Test_autoCodePackage_Create(t *testing.T) {
 			name: "测试 package",
 			args: args{
 				ctx: context.Background(),
-				info: &request.SysAutoCodePackageCreate{
+				info: &codegen.SysAutoCodePackageCreate{
 					Template:    "package",
 					PackageName: "kma",
 				},
@@ -35,7 +34,7 @@ func Test_autoCodePackage_Create(t *testing.T) {
 			name: "测试 plugin",
 			args: args{
 				ctx: context.Background(),
-				info: &request.SysAutoCodePackageCreate{
+				info: &codegen.SysAutoCodePackageCreate{
 					Template:    "plugin",
 					PackageName: "kma",
 				},
@@ -59,8 +58,8 @@ func Test_autoCodePackage_Create(t *testing.T) {
 func Test_autoCodePackage_templates(t *testing.T) {
 	type args struct {
 		ctx       context.Context
-		entity    model.SysAutoCodePackage
-		info      request.AutoCode
+		entity    codegen.SysAutoCodePackage
+		info      codegen.AutoCode
 		isPackage bool
 	}
 	tests := []struct {
@@ -74,13 +73,13 @@ func Test_autoCodePackage_templates(t *testing.T) {
 			name: "测试1",
 			args: args{
 				ctx: context.Background(),
-				entity: model.SysAutoCodePackage{
+				entity: codegen.SysAutoCodePackage{
 					Desc:        "描述",
 					Label:       "展示名",
 					Template:    "plugin",
 					PackageName: "preview",
 				},
-				info: request.AutoCode{
+				info: codegen.AutoCode{
 					Abbreviation:    "user",
 					HumpPackageName: "user",
 				},

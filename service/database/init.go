@@ -1,4 +1,4 @@
-package system
+package database
 
 import (
 	"context"
@@ -8,8 +8,8 @@ import (
 	"sort"
 
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
-	"github.com/kumo-go/kmacore/model/system"
+	system "github.com/kumo-go/kmacore/model/authorization"
+	"github.com/kumo-go/kmacore/model/database"
 	"gorm.io/gorm"
 )
 
@@ -57,10 +57,10 @@ type SubInitializer interface {
 
 // TypedDBInitHandler 执行传入的 initializer
 type TypedDBInitHandler interface {
-	EnsureDB(ctx context.Context, conf *request.InitDB) (context.Context, error) // 建库，失败属于 fatal error，因此让它 panic
-	WriteConfig(ctx context.Context) error                                       // 回写配置
-	InitTables(ctx context.Context, inits initSlice) error                       // 建表 handler
-	InitData(ctx context.Context, inits initSlice) error                         // 建数据 handler
+	EnsureDB(ctx context.Context, conf *database.InitDB) (context.Context, error) // 建库，失败属于 fatal error，因此让它 panic
+	WriteConfig(ctx context.Context) error                                        // 回写配置
+	InitTables(ctx context.Context, inits initSlice) error                        // 建表 handler
+	InitData(ctx context.Context, inits initSlice) error                          // 建数据 handler
 }
 
 // orderedInitializer 组合一个顺序字段，以供排序
@@ -118,7 +118,7 @@ func newInitHandler(dbType string) (TypedDBInitHandler, string) {
 }
 
 // InitDB 创建数据库并初始化 总入口
-func (initDBService *InitDBService) InitDB(conf request.InitDB) (err error) {
+func (initDBService *InitDBService) InitDB(conf database.InitDB) (err error) {
 	ctx := context.TODO()
 	ctx = context.WithValue(ctx, "adminPassword", conf.AdminPassword)
 	if len(initializers) == 0 {

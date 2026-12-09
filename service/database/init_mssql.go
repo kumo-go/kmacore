@@ -1,4 +1,4 @@
-package system
+package database
 
 import (
 	"context"
@@ -10,7 +10,7 @@ import (
 	"github.com/kumo-go/kmacore/config"
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/model/common"
-	"github.com/kumo-go/kmacore/model/request"
+	"github.com/kumo-go/kmacore/model/database"
 	"gorm.io/driver/sqlserver"
 	"gorm.io/gorm"
 )
@@ -39,7 +39,7 @@ func (h MssqlInitHandler) WriteConfig(ctx context.Context) error {
 }
 
 // EnsureDB 创建数据库并初始化 mssql
-func (h MssqlInitHandler) EnsureDB(ctx context.Context, conf *request.InitDB) (next context.Context, err error) {
+func (h MssqlInitHandler) EnsureDB(ctx context.Context, conf *database.InitDB) (next context.Context, err error) {
 	if s, ok := ctx.Value("dbtype").(string); !ok || s != "mssql" {
 		return ctx, ErrDBTypeMismatch
 	}

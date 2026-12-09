@@ -45,7 +45,7 @@ func permissionResourceRevision(idx permissionCatalogIndex) string {
 }
 
 func validatePermissionResourceRevision(db *gorm.DB, expected string) error {
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return err
 	}

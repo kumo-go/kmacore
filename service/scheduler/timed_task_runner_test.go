@@ -11,7 +11,8 @@ import (
 	"time"
 
 	"github.com/kumo-go/kmacore/global"
-	sysModel "github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/authorization"
+	"github.com/kumo-go/kmacore/model/scheduler"
 	"github.com/kumo-go/kmacore/task"
 	"github.com/kumo-go/kmacore/utils/testutil"
 )
@@ -21,12 +22,12 @@ import (
 // 赋值 global.KMA_DB 并在 t.Cleanup 还原，替代原先手写的整套样板。
 func setupTimedTaskTestDB(t *testing.T) {
 	t.Helper()
-	testutil.NewMemoryDB(t, &sysModel.SysTimedTask{}, &sysModel.SysTimedTaskLog{}, &sysModel.SysUserAuthority{})
+	testutil.NewMemoryDB(t, &scheduler.SysTimedTask{}, &scheduler.SysTimedTaskLog{}, &authorization.SysUserAuthority{})
 }
 
-func lastLog(t *testing.T) sysModel.SysTimedTaskLog {
+func lastLog(t *testing.T) scheduler.SysTimedTaskLog {
 	t.Helper()
-	var row sysModel.SysTimedTaskLog
+	var row scheduler.SysTimedTaskLog
 	if err := global.KMA_DB.Order("id desc").First(&row).Error; err != nil {
 		t.Fatalf("读日志失败: %v", err)
 	}
@@ -40,26 +41,26 @@ func TestRunTaskMethodSuccess(t *testing.T) {
 		gotParams = string(p)
 		return nil
 	})
-	tk := sysModel.SysTimedTask{Name: "ok任务", ExecutorType: sysModel.TimedTaskExecutorMethod, MethodName: "rt_ok", Params: []byte(`{"days":30}`)}
+	tk := scheduler.SysTimedTask{Name: "ok任务", ExecutorType: scheduler.TimedTaskExecutorMethod, MethodName: "rt_ok", Params: []byte(`{"days":30}`)}
 	tk.ID = 1
-	TimedTaskServiceApp.RunTask(tk, sysModel.TimedTaskTriggerManual)
+	TimedTaskServiceApp.RunTask(tk, scheduler.TimedTaskTriggerManual)
 
 	if gotParams != `{"days":30}` {
 		t.Fatalf("params 未透传: %s", gotParams)
 	}
 	row := lastLog(t)
-	if row.Status != sysModel.TimedTaskStatusSuccess || row.TriggerType != sysModel.TimedTaskTriggerManual || row.TaskName != "ok任务" {
+	if row.Status != scheduler.TimedTaskStatusSuccess || row.TriggerType != scheduler.TimedTaskTriggerManual || row.TaskName != "ok任务" {
 		t.Fatalf("日志不符: %+v", row)
 	}
 }
 
 func TestRunTaskMethodNotRegistered(t *testing.T) {
 	setupTimedTaskTestDB(t)
-	tk := sysModel.SysTimedTask{Name: "missing", ExecutorType: sysModel.TimedTaskExecutorMethod, MethodName: "rt_not_exist"}
+	tk := scheduler.SysTimedTask{Name: "missing", ExecutorType: scheduler.TimedTaskExecutorMethod, MethodName: "rt_not_exist"}
 	tk.ID = 2
-	TimedTaskServiceApp.RunTask(tk, sysModel.TimedTaskTriggerAuto)
+	TimedTaskServiceApp.RunTask(tk, scheduler.TimedTaskTriggerAuto)
 	row := lastLog(t)
-	if row.Status != sysModel.TimedTaskStatusFail || !strings.Contains(row.ErrorMsg, "未注册") {
+	if row.Status != scheduler.TimedTaskStatusFail || !strings.Contains(row.ErrorMsg, "未注册") {
 		t.Fatalf("应记 fail 未注册: %+v", row)
 	}
 }
@@ -69,11 +70,11 @@ func TestRunTaskMethodPanicRecovered(t *testing.T) {
 	task.Register("rt_panic", "测试", func(ctx context.Context, _ json.RawMessage) error {
 		panic("boom!")
 	})
-	tk := sysModel.SysTimedTask{Name: "panic任务", ExecutorType: sysModel.TimedTaskExecutorMethod, MethodName: "rt_panic"}
+	tk := scheduler.SysTimedTask{Name: "panic任务", ExecutorType: scheduler.TimedTaskExecutorMethod, MethodName: "rt_panic"}
 	tk.ID = 3
-	TimedTaskServiceApp.RunTask(tk, sysModel.TimedTaskTriggerAuto) // 不得崩进程
+	TimedTaskServiceApp.RunTask(tk, scheduler.TimedTaskTriggerAuto) // 不得崩进程
 	row := lastLog(t)
-	if row.Status != sysModel.TimedTaskStatusFail || !strings.Contains(row.ErrorMsg, "panic") {
+	if row.Status != scheduler.TimedTaskStatusFail || !strings.Contains(row.ErrorMsg, "panic") {
 		t.Fatalf("panic 应记 fail: %+v", row)
 	}
 }
@@ -88,11 +89,11 @@ func TestRunTaskMethodTimeout(t *testing.T) {
 		<-ctx.Done() // 规范任务: 响应取消
 		return ctx.Err()
 	})
-	tk := sysModel.SysTimedTask{Name: "slow任务", ExecutorType: sysModel.TimedTaskExecutorMethod, MethodName: "rt_slow"}
+	tk := scheduler.SysTimedTask{Name: "slow任务", ExecutorType: scheduler.TimedTaskExecutorMethod, MethodName: "rt_slow"}
 	tk.ID = 4
-	TimedTaskServiceApp.RunTask(tk, sysModel.TimedTaskTriggerAuto)
+	TimedTaskServiceApp.RunTask(tk, scheduler.TimedTaskTriggerAuto)
 	row := lastLog(t)
-	if row.Status != sysModel.TimedTaskStatusTimeout {
+	if row.Status != scheduler.TimedTaskStatusTimeout {
 		t.Fatalf("应记 timeout: %+v", row)
 	}
 }
@@ -111,16 +112,16 @@ func TestRunTaskHTTP(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	tk := sysModel.SysTimedTask{
-		Name: "http任务", ExecutorType: sysModel.TimedTaskExecutorHTTP,
+	tk := scheduler.SysTimedTask{
+		Name: "http任务", ExecutorType: scheduler.TimedTaskExecutorHTTP,
 		HttpUrl: srv.URL, HttpMethod: "POST",
 		HttpHeader: []byte(`{"X-Biz":"kma"}`), HttpBody: `{"ping":1}`,
 		HttpAllowPrivate: true, // httptest 在 127.0.0.1, 需豁免
 	}
 	tk.ID = 5
-	TimedTaskServiceApp.RunTask(tk, sysModel.TimedTaskTriggerManual)
+	TimedTaskServiceApp.RunTask(tk, scheduler.TimedTaskTriggerManual)
 	row := lastLog(t)
-	if row.Status != sysModel.TimedTaskStatusSuccess || !strings.Contains(row.Output, "200") || !strings.Contains(row.Output, "pong") {
+	if row.Status != scheduler.TimedTaskStatusSuccess || !strings.Contains(row.Output, "200") || !strings.Contains(row.Output, "pong") {
 		t.Fatalf("http 成功日志不符: %+v", row)
 	}
 	if gotMethod != "POST" || gotHeader != "kma" || gotBody != `{"ping":1}` {
@@ -136,20 +137,20 @@ func TestRunTaskHTTPNon2xxAndSSRF(t *testing.T) {
 	defer srv.Close()
 
 	// 非 2xx → fail 且记录状态码
-	tk := sysModel.SysTimedTask{Name: "e500", ExecutorType: sysModel.TimedTaskExecutorHTTP, HttpUrl: srv.URL, HttpAllowPrivate: true}
+	tk := scheduler.SysTimedTask{Name: "e500", ExecutorType: scheduler.TimedTaskExecutorHTTP, HttpUrl: srv.URL, HttpAllowPrivate: true}
 	tk.ID = 6
-	TimedTaskServiceApp.RunTask(tk, sysModel.TimedTaskTriggerAuto)
+	TimedTaskServiceApp.RunTask(tk, scheduler.TimedTaskTriggerAuto)
 	row := lastLog(t)
-	if row.Status != sysModel.TimedTaskStatusFail || !strings.Contains(row.ErrorMsg, "500") {
+	if row.Status != scheduler.TimedTaskStatusFail || !strings.Contains(row.ErrorMsg, "500") {
 		t.Fatalf("非2xx应记fail: %+v", row)
 	}
 
 	// SSRF: 未豁免时打 127.0.0.1 被拒
-	tk2 := sysModel.SysTimedTask{Name: "ssrf", ExecutorType: sysModel.TimedTaskExecutorHTTP, HttpUrl: srv.URL, HttpAllowPrivate: false}
+	tk2 := scheduler.SysTimedTask{Name: "ssrf", ExecutorType: scheduler.TimedTaskExecutorHTTP, HttpUrl: srv.URL, HttpAllowPrivate: false}
 	tk2.ID = 7
-	TimedTaskServiceApp.RunTask(tk2, sysModel.TimedTaskTriggerAuto)
+	TimedTaskServiceApp.RunTask(tk2, scheduler.TimedTaskTriggerAuto)
 	row2 := lastLog(t)
-	if row2.Status != sysModel.TimedTaskStatusFail || !strings.Contains(row2.ErrorMsg, "SSRF") {
+	if row2.Status != scheduler.TimedTaskStatusFail || !strings.Contains(row2.ErrorMsg, "SSRF") {
 		t.Fatalf("SSRF 应被拒: %+v", row2)
 	}
 }

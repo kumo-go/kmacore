@@ -15,6 +15,7 @@ import (
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/logger"
 	"github.com/kumo-go/kutils/hashutil"
+	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 )
 

@@ -168,7 +168,7 @@ type permissionCatalogIndex struct {
 	buttons map[uint]authorization.SysBaseMenuBtn
 }
 
-func permissionIndex(db *gorm.DB) (permissionCatalogIndex, error) {
+func PermissionIndex(db *gorm.DB) (permissionCatalogIndex, error) {
 	idx := permissionCatalogIndex{apis: map[uint]authorization.SysApi{}, menus: map[uint]authorization.SysBaseMenu{}, buttons: map[uint]authorization.SysBaseMenuBtn{}}
 	var apis []authorization.SysApi
 	var menus []authorization.SysBaseMenu
@@ -307,7 +307,7 @@ type permissionEntry struct {
 	source    authorization.PermissionSource
 }
 
-func permissionDefaultRouter(idx permissionCatalogIndex, effective authorization.EffectivePermissions, name string) (string, bool, []string) {
+func PermissionDefaultRouter(idx permissionCatalogIndex, effective authorization.EffectivePermissions, name string) (string, bool, []string) {
 	allowed := map[uint]bool{}
 	for _, id := range effective.MenuIDs {
 		allowed[id] = true
@@ -334,9 +334,9 @@ func permissionDefaultRouter(idx permissionCatalogIndex, effective authorization
 	return name, false, []string{"默认首页不在最终可访问菜单中，请选择新的首页"}
 }
 
-// loadRoleEffective 计算角色的生效权限：单独授权 ∪ 已绑定且启用的权限组。
+// LoadRoleEffective 计算角色的生效权限：单独授权 ∪ 已绑定且启用的权限组。
 // 菜单会补齐祖先、按钮会带出所属菜单，与鉴权读取保持同一套派生规则。
-func loadRoleEffective(db *gorm.DB, roleID uint) (authorization.EffectivePermissions, error) {
+func LoadRoleEffective(db *gorm.DB, roleID uint) (authorization.EffectivePermissions, error) {
 	individual, err := individualPermissionResources(db, roleID)
 	if err != nil {
 		return authorization.EffectivePermissions{}, err
@@ -360,7 +360,7 @@ func loadRoleEffective(db *gorm.DB, roleID uint) (authorization.EffectivePermiss
 		}
 		entries = append(entries, permissionEntry{resources: resources, source: authorization.PermissionSource{Type: "group", GroupID: id, Name: group.Name}})
 	}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return authorization.EffectivePermissions{}, err
 	}
@@ -385,7 +385,7 @@ func checkPermissionResources(db *gorm.DB, actorID uint, idx permissionCatalogIn
 	if actor.ParentId != nil && *actor.ParentId == 0 {
 		return nil
 	}
-	actorEffective, err := loadRoleEffective(db, actorID)
+	actorEffective, err := LoadRoleEffective(db, actorID)
 	if err != nil {
 		return err
 	}
@@ -456,7 +456,7 @@ func loadAuthorityPermissionConfig(db *gorm.DB, roleID uint, draft *authorizatio
 			entries = append(entries, permissionEntry{detail.Resources, authorization.PermissionSource{Type: "group", GroupID: id, Name: detail.Name}})
 		}
 	}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return config, err
 	}
@@ -465,7 +465,7 @@ func loadAuthorityPermissionConfig(db *gorm.DB, roleID uint, draft *authorizatio
 		return config, err
 	}
 	config.ResourceRevision = permissionResourceRevision(idx)
-	config.DefaultRouter, config.DefaultRouterValid, config.Warnings = permissionDefaultRouter(idx, config.Effective, config.DefaultRouter)
+	config.DefaultRouter, config.DefaultRouterValid, config.Warnings = PermissionDefaultRouter(idx, config.Effective, config.DefaultRouter)
 	// Read-only previews can overlap another process's committed publication;
 	// never return a mixed snapshot under READ COMMITTED isolation.
 	latest, err := permissionRole(db, roleID)
@@ -552,7 +552,7 @@ func validateAuthorityPermissionDraft(db *gorm.DB, actorID uint, draft authoriza
 	if config.ResourceRevision != draft.ResourceRevision {
 		return config, ErrPermissionRevisionConflict
 	}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return config, err
 	}

@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"errors"
@@ -8,7 +8,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/kumo-go/kmacore/model/request"
+	"github.com/kumo-go/kmacore/model/codegen"
 	utilsAst "github.com/kumo-go/kmacore/utils/ast"
 )
 
@@ -69,7 +69,7 @@ func TestPluginInitializeGormInjectionRequiresGormFunction(t *testing.T) {
 
 func TestRenderAutoCodeInjectionsReturnsParseError(t *testing.T) {
 	want := errors.New("parse failed")
-	_, _, err := renderAutoCodeInjections(request.AutoCode{AutoMigrate: true}, map[string]utilsAst.Ast{
+	_, _, err := renderAutoCodeInjections(codegen.AutoCode{AutoMigrate: true}, map[string]utilsAst.Ast{
 		"gorm_biz.go=>PackageInitializeGorm": &failingAutoCodeAst{parseErr: want},
 	})
 	if !errors.Is(err, want) {
@@ -79,7 +79,7 @@ func TestRenderAutoCodeInjectionsReturnsParseError(t *testing.T) {
 
 func TestRenderAutoCodeInjectionsReturnsInjectionError(t *testing.T) {
 	want := errors.New("injection failed")
-	_, _, err := renderAutoCodeInjections(request.AutoCode{AutoMigrate: true}, map[string]utilsAst.Ast{
+	_, _, err := renderAutoCodeInjections(codegen.AutoCode{AutoMigrate: true}, map[string]utilsAst.Ast{
 		"gorm_biz.go=>PackageInitializeGorm": &failingAutoCodeAst{injectionErr: want},
 	})
 	if !errors.Is(err, want) {

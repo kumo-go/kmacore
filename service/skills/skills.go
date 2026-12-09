@@ -452,7 +452,7 @@ func (s *SkillsService) readSkillFile(tool, skill, subDir, fileName string) (str
 	if !isSafeName(skill) {
 		return "", errors.New("技能名称不合法")
 	}
-	if !isSafeFileName(fileName) {
+	if !IsSafeFileName(fileName) {
 		return "", errors.New("文件名不合法")
 	}
 	skillDir, err := s.skillDir(tool, skill)
@@ -471,7 +471,7 @@ func (s *SkillsService) writeSkillFile(tool, skill, subDir, fileName, content st
 	if !isSafeName(skill) {
 		return errors.New("技能名称不合法")
 	}
-	if !isSafeFileName(fileName) {
+	if !IsSafeFileName(fileName) {
 		return errors.New("文件名不合法")
 	}
 	skillDir, err := s.ensureSkillDir(tool, skill)
@@ -554,7 +554,7 @@ func isSafeName(name string) bool {
 	return name == filepath.Base(name)
 }
 
-func isSafeFileName(name string) bool {
+func IsSafeFileName(name string) bool {
 	if strings.TrimSpace(name) == "" {
 		return false
 	}
@@ -572,7 +572,7 @@ func buildScriptFileName(fileName, scriptType string) (string, string, error) {
 	if clean == "" {
 		return "", "", errors.New("文件名不能为空")
 	}
-	if !isSafeFileName(clean) {
+	if !IsSafeFileName(clean) {
 		return "", "", errors.New("文件名不合法")
 	}
 	base := strings.TrimSuffix(clean, filepath.Ext(clean))
@@ -597,7 +597,7 @@ func buildResourceFileName(fileName string) (string, error) {
 	if clean == "" {
 		return "", errors.New("文件名不能为空")
 	}
-	if !isSafeFileName(clean) {
+	if !IsSafeFileName(clean) {
 		return "", errors.New("文件名不合法")
 	}
 	base := strings.TrimSuffix(clean, filepath.Ext(clean))

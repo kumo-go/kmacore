@@ -10,6 +10,9 @@ import (
 	"github.com/kumo-go/kmacore/model/common"
 	"github.com/kumo-go/kmacore/model/identity"
 	"github.com/kumo-go/kmacore/model/organization"
+	Sau "github.com/kumo-go/kmacore/service/authorization"
+	serviceOrg "github.com/kumo-go/kmacore/service/organization"
+	"github.com/kumo-go/kmacore/service/settings"
 	"github.com/kumo-go/kutils/hashutil"
 
 	"github.com/google/uuid"
@@ -34,7 +37,7 @@ func (userService *UserService) Register(ctx context.Context, u identity.SysUser
 		return userInter, errors.New("用户名已注册")
 	}
 	// 否则 附加uuid 密码hash加密 注册
-	cfg := (&SecurityConfigService{}).Current(ctx)
+	cfg := (&settings.SecurityConfigService{}).Current(ctx)
 	u.MustChangePassword = cfg.ForceNewUserChangePassword
 	u.Password = hashutil.BcryptHash(u.Password)
 	u.UUID = uuid.New()
@@ -62,7 +65,7 @@ func (userService *UserService) Login(ctx context.Context, u *identity.SysUser) 
 		if ok := hashutil.BcryptCheck(u.Password, user.Password); !ok {
 			return nil, errors.New("密码错误")
 		}
-		MenuServiceApp.UserAuthorityDefaultRouter(ctx, &user)
+		Sau.MenuServiceApp.UserAuthorityDefaultRouter(ctx, &user)
 	}
 	return &user, err
 }
@@ -151,7 +154,7 @@ func (userService *UserService) GetUserInfoList(ctx context.Context, info identi
 func (userService *UserService) SetUserAuthority(ctx context.Context, id uint, authorityId uint) (err error) {
 
 	db := global.KMA_DB.WithContext(ctx)
-	assignErr := db.Where("sys_user_id = ? AND sys_authority_authority_id = ?", id, authorityId).First(&identity.SysUserAuthority{}).Error
+	assignErr := db.Where("sys_user_id = ? AND sys_authority_authority_id = ?", id, authorityId).First(&authorization.SysUserAuthority{}).Error
 	if errors.Is(assignErr, gorm.ErrRecordNotFound) {
 		return errors.New("该用户无此角色")
 	}
@@ -163,15 +166,15 @@ func (userService *UserService) SetUserAuthority(ctx context.Context, id uint, a
 	if err = db.Where("authority_id = ?", authorityId).First(&authority).Error; err != nil {
 		return fmt.Errorf("查询目标角色失败: %w", err)
 	}
-	effective, err := loadRoleEffective(db, authorityId)
+	effective, err := Sau.LoadRoleEffective(db, authorityId)
 	if err != nil {
 		return fmt.Errorf("解析角色有效权限失败: %w", err)
 	}
-	idx, err := permissionIndex(db)
+	idx, err := Sau.PermissionIndex(db)
 	if err != nil {
 		return fmt.Errorf("读取权限资源目录失败: %w", err)
 	}
-	if _, valid, _ := permissionDefaultRouter(idx, effective, authority.DefaultRouter); !valid {
+	if _, valid, _ := Sau.PermissionDefaultRouter(idx, effective, authority.DefaultRouter); !valid {
 		return errors.New("找不到默认路由,无法切换本角色")
 	}
 
@@ -201,7 +204,7 @@ func (userService *UserService) SetUserAuthorities(ctx context.Context, adminAut
 		}
 		var useAuthority []authorization.SysUserAuthority
 		for _, v := range authorityIds {
-			e := AuthorityServiceApp.CheckAuthorityIDAuth(ctx, adminAuthorityID, v)
+			e := Sau.AuthorityServiceApp.CheckAuthorityIDAuth(ctx, adminAuthorityID, v)
 			if e != nil {
 				return e
 			}
@@ -267,7 +270,7 @@ func (userService *UserService) SetUserDepartments(ctx context.Context, id uint,
 // SetUserPositions 设置用户岗位(多岗位)
 func (userService *UserService) SetUserPositions(ctx context.Context, id uint, positionIds []uint) (err error) {
 	return global.KMA_DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if txErr := tx.Delete(&[]identity.SysUserPosition{}, "sys_user_id = ?", id).Error; txErr != nil {
+		if txErr := tx.Delete(&[]organization.SysUserPosition{}, "sys_user_id = ?", id).Error; txErr != nil {
 			return txErr
 		}
 		if len(positionIds) > 0 {
@@ -363,10 +366,10 @@ func (userService *UserService) GetUserInfo(ctx context.Context, uuid uuid.UUID)
 		return reqUser, err
 	}
 	// 为多部门解析 "公司/部门" 全路径, 供个人页「所属架构」展示; 失败不阻断用户信息返回
-	if e := SysDepartmentServiceApp.FillNamePaths(ctx, reqUser.Departments); e != nil {
+	if e := serviceOrg.SysDepartmentServiceApp.FillNamePaths(ctx, reqUser.Departments); e != nil {
 		logger.WithCtx(ctx).Mod("biz").Err(e).Warn("解析部门全路径失败")
 	}
-	MenuServiceApp.UserAuthorityDefaultRouter(ctx, &reqUser)
+	Sau.MenuServiceApp.UserAuthorityDefaultRouter(ctx, &reqUser)
 	return reqUser, err
 }
 

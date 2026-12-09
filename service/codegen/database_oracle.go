@@ -1,8 +1,8 @@
-package system
+package codegen
 
 import (
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/response"
+	"github.com/kumo-go/kmacore/model/codegen"
 	"gorm.io/gorm"
 )
 
@@ -20,8 +20,8 @@ func (s *autoCodeOracle) db(businessDB string) *gorm.DB {
 // GetDB 获取数据库的所有数据库名
 // Author [piexlmax](https://github.com/piexlmax)
 // Author [SliverHorn](https://github.com/SliverHorn)
-func (s *autoCodeOracle) GetDB(businessDB string) (data []response.Db, err error) {
-	var entities []response.Db
+func (s *autoCodeOracle) GetDB(businessDB string) (data []codegen.Db, err error) {
+	var entities []codegen.Db
 	sql := `SELECT lower(username) AS "database" FROM all_users`
 	err = s.db(businessDB).Raw(sql).Scan(&entities).Error
 	return entities, err
@@ -30,8 +30,8 @@ func (s *autoCodeOracle) GetDB(businessDB string) (data []response.Db, err error
 // GetTables 获取数据库的所有表名
 // Author [piexlmax](https://github.com/piexlmax)
 // Author [SliverHorn](https://github.com/SliverHorn)
-func (s *autoCodeOracle) GetTables(businessDB string, dbName string) (data []response.Table, err error) {
-	var entities []response.Table
+func (s *autoCodeOracle) GetTables(businessDB string, dbName string) (data []codegen.Table, err error) {
+	var entities []codegen.Table
 	sql := `select lower(table_name) as "table_name" from all_tables where lower(owner) = ?`
 
 	err = s.db(businessDB).Raw(sql, dbName).Scan(&entities).Error
@@ -41,8 +41,8 @@ func (s *autoCodeOracle) GetTables(businessDB string, dbName string) (data []res
 // GetColumn 获取指定数据库和指定数据表的所有字段名,类型值等
 // Author [piexlmax](https://github.com/piexlmax)
 // Author [SliverHorn](https://github.com/SliverHorn)
-func (s *autoCodeOracle) GetColumn(businessDB string, tableName string, dbName string) (data []response.Column, err error) {
-	var entities []response.Column
+func (s *autoCodeOracle) GetColumn(businessDB string, tableName string, dbName string) (data []codegen.Column, err error) {
+	var entities []codegen.Column
 	sql := `
 	SELECT
     lower(a.COLUMN_NAME) as "column_name",

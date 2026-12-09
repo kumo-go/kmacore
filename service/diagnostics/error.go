@@ -1,4 +1,4 @@
-package system
+package diagnostics
 
 import (
 	"context"
@@ -6,15 +6,15 @@ import (
 
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/model/common"
-	systemReq "github.com/kumo-go/kmacore/model/request"
-	"github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/diagnostics"
+	"github.com/kumo-go/kmacore/service/codegen"
 )
 
 type SysErrorService struct{}
 
 // CreateSysError 创建错误日志记录
 // Author [yourname](https://github.com/yourname)
-func (sysErrorService *SysErrorService) CreateSysError(ctx context.Context, sysError *system.SysError) (err error) {
+func (sysErrorService *SysErrorService) CreateSysError(ctx context.Context, sysError *diagnostics.SysError) (err error) {
 	if global.KMA_DB == nil {
 		return nil
 	}
@@ -25,38 +25,38 @@ func (sysErrorService *SysErrorService) CreateSysError(ctx context.Context, sysE
 // DeleteSysError 删除错误日志记录
 // Author [yourname](https://github.com/yourname)
 func (sysErrorService *SysErrorService) DeleteSysError(ctx context.Context, ID string) (err error) {
-	err = global.KMA_DB.WithContext(ctx).Delete(&system.SysError{}, "id = ?", ID).Error
+	err = global.KMA_DB.WithContext(ctx).Delete(&diagnostics.SysError{}, "id = ?", ID).Error
 	return err
 }
 
 // DeleteSysErrorByIds 批量删除错误日志记录
 // Author [yourname](https://github.com/yourname)
 func (sysErrorService *SysErrorService) DeleteSysErrorByIds(ctx context.Context, IDs []string) (err error) {
-	err = global.KMA_DB.WithContext(ctx).Delete(&[]system.SysError{}, "id in ?", IDs).Error
+	err = global.KMA_DB.WithContext(ctx).Delete(&[]diagnostics.SysError{}, "id in ?", IDs).Error
 	return err
 }
 
 // UpdateSysError 更新错误日志记录
 // Author [yourname](https://github.com/yourname)
-func (sysErrorService *SysErrorService) UpdateSysError(ctx context.Context, sysError system.SysError) (err error) {
-	err = global.KMA_DB.WithContext(ctx).Model(&system.SysError{}).Where("id = ?", sysError.ID).Updates(&sysError).Error
+func (sysErrorService *SysErrorService) UpdateSysError(ctx context.Context, sysError diagnostics.SysError) (err error) {
+	err = global.KMA_DB.WithContext(ctx).Model(&diagnostics.SysError{}).Where("id = ?", sysError.ID).Updates(&sysError).Error
 	return err
 }
 
 // GetSysError 根据ID获取错误日志记录
 // Author [yourname](https://github.com/yourname)
-func (sysErrorService *SysErrorService) GetSysError(ctx context.Context, ID string) (sysError system.SysError, err error) {
+func (sysErrorService *SysErrorService) GetSysError(ctx context.Context, ID string) (sysError diagnostics.SysError, err error) {
 	err = global.KMA_DB.WithContext(ctx).Where("id = ?", ID).First(&sysError).Error
 	return
 }
 
 // GetSysErrorInfoList 分页获取错误日志记录
 // Author [yourname](https://github.com/yourname)
-func (sysErrorService *SysErrorService) GetSysErrorInfoList(ctx context.Context, info systemReq.SysErrorSearch) (list []system.SysError, total int64, err error) {
+func (sysErrorService *SysErrorService) GetSysErrorInfoList(ctx context.Context, info diagnostics.SysErrorSearch) (list []diagnostics.SysError, total int64, err error) {
 	limit, offset := info.LimitOffset()
 	// 创建db
-	db := global.KMA_DB.WithContext(ctx).Model(&system.SysError{}).Order("created_at desc")
-	var sysErrors []system.SysError
+	db := global.KMA_DB.WithContext(ctx).Model(&diagnostics.SysError{}).Order("created_at desc")
+	var sysErrors []diagnostics.SysError
 	// 如果有条件搜索 下方会自动创建搜索语句
 	if len(info.CreatedAtRange) == 2 {
 		db = db.Where("created_at BETWEEN ? AND ?", info.CreatedAtRange[0], info.CreatedAtRange[1])
@@ -85,7 +85,7 @@ func (sysErrorService *SysErrorService) GetSysErrorInfoList(ctx context.Context,
 // Author [yourname](https://github.com/yourname)
 func (sysErrorService *SysErrorService) GetSysErrorSolution(ctx context.Context, ID string) (err error) {
 	// 立即更新为处理中
-	err = global.KMA_DB.WithContext(ctx).Model(&system.SysError{}).Where("id = ?", ID).Update("status", "处理中").Error
+	err = global.KMA_DB.WithContext(ctx).Model(&diagnostics.SysError{}).Where("id = ?", ID).Update("status", "处理中").Error
 	if err != nil {
 		return err
 	}
@@ -98,8 +98,8 @@ func (sysErrorService *SysErrorService) GetSysErrorSolution(ctx context.Context,
 	bgCtx := context.WithoutCancel(ctx)
 	go func(id string) {
 		// 查询当前错误信息用于生成方案
-		var se system.SysError
-		_ = global.KMA_DB.WithContext(bgCtx).Model(&system.SysError{}).Where("id = ?", id).First(&se).Error
+		var se diagnostics.SysError
+		_ = global.KMA_DB.WithContext(bgCtx).Model(&diagnostics.SysError{}).Where("id = ?", id).First(&se).Error
 
 		// 构造 LLM 请求参数，使用管家模式(butler)根据错误信息生成解决方案
 		var form, info string
@@ -118,12 +118,12 @@ func (sysErrorService *SysErrorService) GetSysErrorSolution(ctx context.Context,
 
 		// 调用服务层 LLMAuto，忽略错误但尽量写入方案
 		var solution string
-		if data, err := (&AutoCodeService{}).LLMAuto(bgCtx, llmReq); err == nil {
+		if data, err := (&codegen.AutoCodeService{}).LLMAuto(bgCtx, llmReq); err == nil {
 			solution = fmt.Sprintf("%v", data.(map[string]interface{})["text"])
-			_ = global.KMA_DB.WithContext(bgCtx).Model(&system.SysError{}).Where("id = ?", id).Updates(map[string]interface{}{"status": "处理完成", "solution": solution}).Error
+			_ = global.KMA_DB.WithContext(bgCtx).Model(&diagnostics.SysError{}).Where("id = ?", id).Updates(map[string]interface{}{"status": "处理完成", "solution": solution}).Error
 		} else {
 			// 即使生成失败也标记为完成，避免任务卡住
-			_ = global.KMA_DB.WithContext(bgCtx).Model(&system.SysError{}).Where("id = ?", id).Update("status", "处理失败").Error
+			_ = global.KMA_DB.WithContext(bgCtx).Model(&diagnostics.SysError{}).Where("id = ?", id).Update("status", "处理失败").Error
 		}
 	}(ID)
 

@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/kumo-go/kmacore/model/request"
-	model "github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/authorization"
+	"github.com/kumo-go/kmacore/model/codegen"
 	"gorm.io/gorm"
 )
 
@@ -16,9 +16,9 @@ var errAutoCodeMenuConflict = errors.New("自动代码菜单名称冲突")
 func persistAutoCodeMetadata(
 	ctx context.Context,
 	db *gorm.DB,
-	info request.AutoCode,
+	info codegen.AutoCode,
 	packageTemplate string,
-	history request.SysAutoHistoryCreate,
+	history codegen.SysAutoHistoryCreate,
 ) error {
 	if db == nil {
 		return errors.New("自动代码数据库未初始化")
@@ -41,12 +41,12 @@ func persistAutoCodeMetadata(
 	})
 }
 
-func persistAutoCodeAPIs(tx *gorm.DB, info request.AutoCode, history *request.SysAutoHistoryCreate) error {
+func persistAutoCodeAPIs(tx *gorm.DB, info codegen.AutoCode, history *codegen.SysAutoHistoryCreate) error {
 	if !info.AutoCreateApiToSql || info.OnlyTemplate {
 		return nil
 	}
 	for _, desired := range info.Apis() {
-		var existing model.SysApi
+		var existing authorization.SysApi
 		err := tx.Where("path = ? AND method = ?", desired.Path, desired.Method).First(&existing).Error
 		switch {
 		case err == nil:
@@ -65,15 +65,15 @@ func persistAutoCodeAPIs(tx *gorm.DB, info request.AutoCode, history *request.Sy
 
 func persistAutoCodeMenu(
 	tx *gorm.DB,
-	info request.AutoCode,
+	info codegen.AutoCode,
 	packageTemplate string,
-	history *request.SysAutoHistoryCreate,
+	history *codegen.SysAutoHistoryCreate,
 ) error {
 	if !info.AutoCreateMenuToSql {
 		return nil
 	}
 	desired := info.Menu(packageTemplate)
-	var existing model.SysBaseMenu
+	var existing authorization.SysBaseMenu
 	err := tx.Where("name = ?", desired.Name).First(&existing).Error
 	switch {
 	case err == nil:
@@ -95,7 +95,7 @@ func persistAutoCodeMenu(
 	}
 
 	if info.AutoCreateBtnAuth && !info.OnlyTemplate {
-		desired.MenuBtn = []model.SysBaseMenuBtn{
+		desired.MenuBtn = []authorization.SysBaseMenuBtn{
 			{Name: "add", Desc: "新增"},
 			{Name: "batchDelete", Desc: "批量删除"},
 			{Name: "delete", Desc: "删除"},
@@ -104,9 +104,9 @@ func persistAutoCodeMenu(
 		}
 		if info.HasExcel {
 			desired.MenuBtn = append(desired.MenuBtn,
-				model.SysBaseMenuBtn{Name: "exportTemplate", Desc: "导出模板"},
-				model.SysBaseMenuBtn{Name: "exportExcel", Desc: "导出Excel"},
-				model.SysBaseMenuBtn{Name: "importExcel", Desc: "导入Excel"},
+				authorization.SysBaseMenuBtn{Name: "exportTemplate", Desc: "导出模板"},
+				authorization.SysBaseMenuBtn{Name: "exportExcel", Desc: "导出Excel"},
+				authorization.SysBaseMenuBtn{Name: "importExcel", Desc: "导入Excel"},
 			)
 		}
 	}
@@ -117,7 +117,7 @@ func persistAutoCodeMenu(
 	return nil
 }
 
-func persistAutoCodeExportTemplate(tx *gorm.DB, info request.AutoCode, history *request.SysAutoHistoryCreate) error {
+func persistAutoCodeExportTemplate(tx *gorm.DB, info codegen.AutoCode, history *codegen.SysAutoHistoryCreate) error {
 	if !info.HasExcel {
 		return nil
 	}
@@ -132,7 +132,7 @@ func persistAutoCodeExportTemplate(tx *gorm.DB, info request.AutoCode, history *
 		return fmt.Errorf("序列化自动代码导出模板失败: %w", err)
 	}
 	name := info.Package + "_" + info.StructName
-	entity := model.SysExportTemplate{
+	entity := codegen.SysExportTemplate{
 		DBName:       info.BusinessDB,
 		Name:         name,
 		TableName:    info.TableName,
@@ -146,12 +146,12 @@ func persistAutoCodeExportTemplate(tx *gorm.DB, info request.AutoCode, history *
 	return nil
 }
 
-func autoCodeIdentityExists(ctx context.Context, db *gorm.DB, info request.AutoCode) (bool, error) {
+func autoCodeIdentityExists(ctx context.Context, db *gorm.DB, info codegen.AutoCode) (bool, error) {
 	if db == nil {
 		return false, errors.New("自动代码数据库未初始化")
 	}
 	var count int64
-	err := db.WithContext(ctx).Model(&model.SysAutoCodeHistory{}).
+	err := db.WithContext(ctx).Model(&codegen.SysAutoCodeHistory{}).
 		Where(
 			"business_db = ? AND (struct_name = ? OR abbreviation = ?) AND package = ? AND flag = ?",
 			info.BusinessDB,

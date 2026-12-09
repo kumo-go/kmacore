@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"bytes"
@@ -17,10 +17,13 @@ import (
 	"strings"
 
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
-	"github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/authorization"
+	"github.com/kumo-go/kmacore/model/codegen"
+	"github.com/kumo-go/kmacore/model/dictionary"
+	pluginUtils "github.com/kumo-go/kmacore/model/plugin"
 	"github.com/kumo-go/kmacore/pkg/plugin"
-	pluginUtils "github.com/kumo-go/kmacore/plugin/plugin-tool/utils"
+	serviceAu "github.com/kumo-go/kmacore/service/authorization"
+	serviceDict "github.com/kumo-go/kmacore/service/dictionary"
 	ast "github.com/kumo-go/kmacore/utils/ast"
 	"github.com/kumo-go/kutils/compress"
 	"github.com/mholt/archives"
@@ -829,14 +832,14 @@ func (s *autoCodePlugin) PubPlug(plugName string) (zipPath string, err error) {
 	return filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, fileName), nil
 }
 
-func (s *autoCodePlugin) InitMenu(ctx context.Context, menuInfo request.InitMenu) (err error) {
+func (s *autoCodePlugin) InitMenu(ctx context.Context, menuInfo codegen.InitMenu) (err error) {
 	menuPath, fileSet, astFile, arrayAst, err := loadPluginInitializeArray(menuInfo.PlugName, "menu.go", "SysBaseMenu")
 	if err != nil {
 		return err
 	}
-	var menus []system.SysBaseMenu
+	var menus []authorization.SysBaseMenu
 
-	parentMenu := []system.SysBaseMenu{
+	parentMenu := []authorization.SysBaseMenu{
 		{
 			ParentId:  0,
 			Path:      menuInfo.PlugName + "Menu",
@@ -844,7 +847,7 @@ func (s *autoCodePlugin) InitMenu(ctx context.Context, menuInfo request.InitMenu
 			Hidden:    false,
 			Component: "view/routerHolder.vue",
 			Sort:      0,
-			Meta: system.Meta{
+			Meta: authorization.Meta{
 				Title: menuInfo.ParentMenu,
 				Icon:  "school",
 			},
@@ -863,12 +866,12 @@ func (s *autoCodePlugin) InitMenu(ctx context.Context, menuInfo request.InitMenu
 	return writePluginInitializeFile(menuPath, fileSet, astFile)
 }
 
-func (s *autoCodePlugin) InitAPI(ctx context.Context, apiInfo request.InitApi) (err error) {
+func (s *autoCodePlugin) InitAPI(ctx context.Context, apiInfo codegen.InitApi) (err error) {
 	apiPath, fileSet, astFile, arrayAst, err := loadPluginInitializeArray(apiInfo.PlugName, "api.go", "SysApi")
 	if err != nil {
 		return err
 	}
-	var apis []system.SysApi
+	var apis []authorization.SysApi
 	err = global.KMA_DB.WithContext(ctx).Find(&apis, "id in (?)", apiInfo.APIs).Error
 	if err != nil {
 		return err
@@ -879,12 +882,12 @@ func (s *autoCodePlugin) InitAPI(ctx context.Context, apiInfo request.InitApi) (
 	return writePluginInitializeFile(apiPath, fileSet, astFile)
 }
 
-func (s *autoCodePlugin) InitDictionary(ctx context.Context, dictInfo request.InitDictionary) (err error) {
+func (s *autoCodePlugin) InitDictionary(ctx context.Context, dictInfo codegen.InitDictionary) (err error) {
 	dictPath, fileSet, astFile, arrayAst, err := loadPluginInitializeArray(dictInfo.PlugName, "dictionary.go", "SysDictionary")
 	if err != nil {
 		return err
 	}
-	var dictionaries []system.SysDictionary
+	var dictionaries []dictionary.SysDictionary
 	err = global.KMA_DB.WithContext(ctx).Preload("SysDictionaryDetails").Find(&dictionaries, "id in (?)", dictInfo.Dictionaries).Error
 	if err != nil {
 		return err
@@ -950,14 +953,14 @@ func (s *autoCodePlugin) Remove(ctx context.Context, pluginName string, pluginTy
 	// 3. 删除菜单 (递归删除)
 	if len(menus) > 0 {
 		for _, menu := range menus {
-			var dbMenu system.SysBaseMenu
+			var dbMenu authorization.SysBaseMenu
 			if err := global.KMA_DB.WithContext(cleanupCtx).Where("name = ?", menu.Name).First(&dbMenu).Error; err == nil {
 				// 获取该菜单及其所有子菜单的ID
 				var menuIds []int
 				GetMenuIds(cleanupCtx, dbMenu, &menuIds)
 				// 逆序删除，先删除子菜单
 				for i := len(menuIds) - 1; i >= 0; i-- {
-					err := BaseMenuServiceApp.DeleteBaseMenu(cleanupCtx, menuIds[i])
+					err := serviceAu.BaseMenuServiceApp.DeleteBaseMenu(cleanupCtx, menuIds[i])
 					if err != nil {
 						zap.L().Error("删除菜单失败", zap.Int("id", menuIds[i]), zap.Error(err))
 					}
@@ -969,9 +972,9 @@ func (s *autoCodePlugin) Remove(ctx context.Context, pluginName string, pluginTy
 	// 4. 删除API
 	if len(apis) > 0 {
 		for _, api := range apis {
-			var dbApi system.SysApi
+			var dbApi authorization.SysApi
 			if err := global.KMA_DB.WithContext(cleanupCtx).Where("path = ? AND method = ?", api.Path, api.Method).First(&dbApi).Error; err == nil {
-				err := ApiServiceApp.DeleteApi(cleanupCtx, dbApi)
+				err := serviceAu.ApiServiceApp.DeleteApi(cleanupCtx, dbApi)
 				if err != nil {
 					zap.L().Error("删除API失败", zap.String("path", api.Path), zap.Error(err))
 				}
@@ -982,9 +985,9 @@ func (s *autoCodePlugin) Remove(ctx context.Context, pluginName string, pluginTy
 	// 5. 删除字典
 	if len(dicts) > 0 {
 		for _, dict := range dicts {
-			var dbDict system.SysDictionary
+			var dbDict dictionary.SysDictionary
 			if err := global.KMA_DB.WithContext(cleanupCtx).Where("type = ?", dict.Type).First(&dbDict).Error; err == nil {
-				err := DictionaryServiceApp.DeleteSysDictionary(cleanupCtx, dbDict)
+				err := serviceDict.DictionaryServiceApp.DeleteSysDictionary(cleanupCtx, dbDict)
 				if err != nil {
 					zap.L().Error("删除字典失败", zap.String("type", dict.Type), zap.Error(err))
 				}
@@ -995,9 +998,9 @@ func (s *autoCodePlugin) Remove(ctx context.Context, pluginName string, pluginTy
 	return nil
 }
 
-func GetMenuIds(ctx context.Context, menu system.SysBaseMenu, ids *[]int) {
+func GetMenuIds(ctx context.Context, menu authorization.SysBaseMenu, ids *[]int) {
 	*ids = append(*ids, int(menu.ID))
-	var children []system.SysBaseMenu
+	var children []authorization.SysBaseMenu
 	global.KMA_DB.WithContext(ctx).Where("parent_id = ?", menu.ID).Find(&children)
 	for _, child := range children {
 		// 先递归收集子菜单

@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"bytes"
@@ -9,7 +9,8 @@ import (
 	"strconv"
 	"testing"
 
-	model "github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/authorization"
+	"github.com/kumo-go/kmacore/model/dictionary"
 	astUtils "github.com/kumo-go/kmacore/utils/ast"
 )
 
@@ -22,24 +23,24 @@ func TestGeneratedStructStringsAreQuoted(t *testing.T) {
 	}{
 		{
 			name: "menu",
-			elts: astUtils.CreateMenuStructAst([]model.SysBaseMenu{{
+			elts: astUtils.CreateMenuStructAst([]authorization.SysBaseMenu{{
 				Path: payload, Name: payload, Component: payload,
-				Meta:       model.Meta{Title: payload, Icon: payload},
-				Parameters: []model.SysBaseMenuParameter{{Type: payload, Key: payload, Value: payload}},
-				MenuBtn:    []model.SysBaseMenuBtn{{Name: payload, Desc: payload}},
+				Meta:       authorization.Meta{Title: payload, Icon: payload},
+				Parameters: []authorization.SysBaseMenuParameter{{Type: payload, Key: payload, Value: payload}},
+				MenuBtn:    []authorization.SysBaseMenuBtn{{Name: payload, Desc: payload}},
 			}}),
 			typeExpr: &goast.SelectorExpr{X: goast.NewIdent("model"), Sel: goast.NewIdent("SysBaseMenu")},
 		},
 		{
 			name:     "api",
-			elts:     astUtils.CreateApiStructAst([]model.SysApi{{Path: payload, Description: payload, ApiGroup: payload, Method: payload}}),
+			elts:     astUtils.CreateApiStructAst([]authorization.SysApi{{Path: payload, Description: payload, ApiGroup: payload, Method: payload}}),
 			typeExpr: &goast.SelectorExpr{X: goast.NewIdent("model"), Sel: goast.NewIdent("SysApi")},
 		},
 		{
 			name: "dictionary",
-			elts: astUtils.CreateDictionaryStructAst([]model.SysDictionary{{
+			elts: astUtils.CreateDictionaryStructAst([]dictionary.SysDictionary{{
 				Name: payload, Type: payload, Desc: payload,
-				SysDictionaryDetails: []model.SysDictionaryDetail{{Label: payload, Value: payload, Extend: payload}},
+				SysDictionaryDetails: []dictionary.SysDictionaryDetail{{Label: payload, Value: payload, Extend: payload}},
 			}}),
 			typeExpr: &goast.SelectorExpr{X: goast.NewIdent("model"), Sel: goast.NewIdent("SysDictionary")},
 		},

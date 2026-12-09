@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -14,11 +14,11 @@ import (
 	"sync"
 	"text/template"
 
+	"github.com/kumo-go/kmacore/model/codegen"
+	"github.com/kumo-go/kmacore/service/skills"
 	"github.com/kumo-go/kmacore/utils/autocode"
 
 	"github.com/kumo-go/kmacore/global"
-	"github.com/kumo-go/kmacore/model/request"
-	model "github.com/kumo-go/kmacore/model/system"
 	utilsAst "github.com/kumo-go/kmacore/utils/ast"
 	"github.com/pkg/errors"
 )
@@ -61,14 +61,14 @@ func (s *autoCodeTemplate) checkPackage(Pkg string, template string) (err error)
 }
 
 // Create 创建生成自动化代码
-func (s *autoCodeTemplate) Create(ctx context.Context, info request.AutoCode) error {
+func (s *autoCodeTemplate) Create(ctx context.Context, info codegen.AutoCode) error {
 	autoCodeCreateMu.Lock()
 	defer autoCodeCreateMu.Unlock()
 
 	// Frontend files are published last, but their Vite refresh may still cancel
-	// the HTTP request before the handler returns. The accepted create task must finish.
+	// the HTTP codegen before the handler returns. The accepted create task must finish.
 	createCtx := autoCodeCreateContext(ctx)
-	var autoPkg model.SysAutoCodePackage
+	var autoPkg codegen.SysAutoCodePackage
 	err := global.KMA_DB.WithContext(createCtx).Where("package_name = ?", info.Package).First(&autoPkg).Error
 	if err != nil {
 		return errors.Wrap(err, "查询包失败!")
@@ -121,8 +121,8 @@ func (s *autoCodeTemplate) Create(ctx context.Context, info request.AutoCode) er
 }
 
 // Preview 预览自动化代码
-func (s *autoCodeTemplate) Preview(ctx context.Context, info request.AutoCode) (map[string]string, error) {
-	var entity model.SysAutoCodePackage
+func (s *autoCodeTemplate) Preview(ctx context.Context, info codegen.AutoCode) (map[string]string, error) {
+	var entity codegen.SysAutoCodePackage
 	err := global.KMA_DB.WithContext(ctx).Where("package_name = ?", info.Package).First(&entity).Error
 	if err != nil {
 		return nil, errors.Wrap(err, "查询包失败!")
@@ -152,7 +152,7 @@ func (s *autoCodeTemplate) Preview(ctx context.Context, info request.AutoCode) (
 	return preview, nil
 }
 
-func (s *autoCodeTemplate) generate(ctx context.Context, info request.AutoCode, entity model.SysAutoCodePackage) (map[string]strings.Builder, map[string]string, map[string]utilsAst.Ast, error) {
+func (s *autoCodeTemplate) generate(ctx context.Context, info codegen.AutoCode, entity codegen.SysAutoCodePackage) (map[string]strings.Builder, map[string]string, map[string]utilsAst.Ast, error) {
 	templates, asts, _, err := AutoCodePackage.templates(ctx, entity, info, false)
 	if err != nil {
 		return nil, nil, nil, err
@@ -182,7 +182,7 @@ func (s *autoCodeTemplate) generate(ctx context.Context, info request.AutoCode, 
 	return code, templates, injections, nil
 }
 
-func renderAutoCodeInjections(info request.AutoCode, asts map[string]utilsAst.Ast) (map[string]strings.Builder, map[string]utilsAst.Ast, error) {
+func renderAutoCodeInjections(info codegen.AutoCode, asts map[string]utilsAst.Ast) (map[string]strings.Builder, map[string]utilsAst.Ast, error) {
 	code := make(map[string]strings.Builder, len(asts))
 	injections := make(map[string]utilsAst.Ast, len(asts))
 	for key, value := range asts {
@@ -223,8 +223,8 @@ func renderAutoCodeInjections(info request.AutoCode, asts map[string]utilsAst.As
 	return code, injections, nil
 }
 
-func (s *autoCodeTemplate) AddFunc(ctx context.Context, info request.AutoFunc) error {
-	autoPkg := model.SysAutoCodePackage{}
+func (s *autoCodeTemplate) AddFunc(ctx context.Context, info codegen.AutoFunc) error {
+	autoPkg := codegen.SysAutoCodePackage{}
 	err := global.KMA_DB.WithContext(ctx).First(&autoPkg, "package_name = ?", info.Package).Error
 	if err != nil {
 		return err
@@ -247,8 +247,8 @@ func (s *autoCodeTemplate) AddFunc(ctx context.Context, info request.AutoFunc) e
 	return s.addTemplateToAst("router", info)
 }
 
-func (s *autoCodeTemplate) GetApiAndServer(ctx context.Context, info request.AutoFunc) (map[string]string, error) {
-	autoPkg := model.SysAutoCodePackage{}
+func (s *autoCodeTemplate) GetApiAndServer(ctx context.Context, info codegen.AutoFunc) (map[string]string, error) {
+	autoPkg := codegen.SysAutoCodePackage{}
 	err := global.KMA_DB.WithContext(ctx).First(&autoPkg, "package_name = ?", info.Package).Error
 	if err != nil {
 		return nil, err
@@ -273,7 +273,7 @@ func (s *autoCodeTemplate) GetApiAndServer(ctx context.Context, info request.Aut
 
 }
 
-func (s *autoCodeTemplate) getTemplateStr(t string, info request.AutoFunc) (string, error) {
+func (s *autoCodeTemplate) getTemplateStr(t string, info codegen.AutoFunc) (string, error) {
 	tempPath := filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "resource", "function", t+".tpl")
 	files, err := template.New(filepath.Base(tempPath)).Funcs(autocode.GetTemplateFuncMap()).ParseFiles(tempPath)
 	if err != nil {
@@ -288,8 +288,8 @@ func (s *autoCodeTemplate) getTemplateStr(t string, info request.AutoFunc) (stri
 	return builder.String(), nil
 }
 
-func (s *autoCodeTemplate) addTemplateToAst(t string, info request.AutoFunc) error {
-	if !isSafeFileName(info.HumpPackageName) {
+func (s *autoCodeTemplate) addTemplateToAst(t string, info codegen.AutoFunc) error {
+	if !skills.IsSafeFileName(info.HumpPackageName) {
 		return fmt.Errorf("文件名包含非法字符，拒绝写入")
 	}
 	tPath := filepath.Join(global.KMA_CONFIG.AutoCode.Root, global.KMA_CONFIG.AutoCode.Server, "router", info.Package, info.HumpPackageName+".go")
@@ -355,8 +355,8 @@ func (s *autoCodeTemplate) addTemplateToAst(t string, info request.AutoFunc) err
 	return err
 }
 
-func (s *autoCodeTemplate) addTemplateToFile(t string, info request.AutoFunc) error {
-	if !isSafeFileName(info.HumpPackageName) || !isSafeFileName(info.PackageName) {
+func (s *autoCodeTemplate) addTemplateToFile(t string, info codegen.AutoFunc) error {
+	if !skills.IsSafeFileName(info.HumpPackageName) || !skills.IsSafeFileName(info.PackageName) {
 		return fmt.Errorf("文件名包含非法字符，拒绝写入")
 	}
 	getTemplateStr, err := s.getTemplateStr(t, info)

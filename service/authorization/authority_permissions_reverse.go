@@ -72,7 +72,7 @@ func permissionResourceRoles(db *gorm.DB, actor uint, kind string, id uint, path
 	if _, err := permissionRole(db, actor); err != nil {
 		return result, err
 	}
-	idx, err := permissionIndex(db)
+	idx, err := PermissionIndex(db)
 	if err != nil {
 		return result, err
 	}

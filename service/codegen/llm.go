@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -11,7 +11,6 @@ import (
 	"github.com/goccy/go-json"
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/model/common"
-	"github.com/kumo-go/kmacore/utils/request"
 )
 
 func (s *AutoCodeService) LLMAuto(ctx context.Context, llm common.JSONMap) (interface{}, error) {

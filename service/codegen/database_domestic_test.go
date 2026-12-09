@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"testing"

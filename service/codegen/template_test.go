@@ -1,4 +1,4 @@
-package system
+package codegen
 
 import (
 	"context"
@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/kumo-go/kmacore/model/request"
+	"github.com/kumo-go/kmacore/model/codegen"
 )
 
 func TestAutoCodeCreateContextSurvivesRequestCancellation(t *testing.T) {
@@ -33,7 +33,7 @@ func TestAutoCodeCreateContextSurvivesRequestCancellation(t *testing.T) {
 func Test_autoCodeTemplate_Preview(t *testing.T) {
 	type args struct {
 		ctx  context.Context
-		info request.AutoCode
+		info codegen.AutoCode
 	}
 	tests := []struct {
 		name    string
@@ -45,7 +45,7 @@ func Test_autoCodeTemplate_Preview(t *testing.T) {
 			name: "测试 package",
 			args: args{
 				ctx:  context.Background(),
-				info: request.AutoCode{},
+				info: codegen.AutoCode{},
 			},
 			wantErr: false,
 		},
@@ -53,7 +53,7 @@ func Test_autoCodeTemplate_Preview(t *testing.T) {
 			name: "测试 plugin",
 			args: args{
 				ctx:  context.Background(),
-				info: request.AutoCode{},
+				info: codegen.AutoCode{},
 			},
 			wantErr: false,
 		},

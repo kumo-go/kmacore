@@ -1,38 +1,52 @@
 package authorization
 
+import (
+	"github.com/kumo-go/kmacore/service/audit"
+	"github.com/kumo-go/kmacore/service/codegen"
+	"github.com/kumo-go/kmacore/service/data_exchange"
+	"github.com/kumo-go/kmacore/service/database"
+	"github.com/kumo-go/kmacore/service/diagnostics"
+	"github.com/kumo-go/kmacore/service/dictionary"
+	"github.com/kumo-go/kmacore/service/identity"
+	"github.com/kumo-go/kmacore/service/organization"
+	"github.com/kumo-go/kmacore/service/scheduler"
+	"github.com/kumo-go/kmacore/service/settings"
+	"github.com/kumo-go/kmacore/service/skills"
+)
+
 type ServiceGroup struct {
-	JwtService
+	identity.JwtService
 	ApiService
 	MenuService
-	UserService
+	identity.UserService
 	CasbinService
-	InitDBService
-	AutoCodeService
+	database.InitDBService
+	codegen.AutoCodeService
 	BaseMenuService
 	AuthorityService
-	SysDepartmentService
-	SysPositionService
+	organization.SysDepartmentService
+	organization.SysPositionService
 	DataScopeService
-	DataAccessLogService
-	DictionaryService
-	SystemConfigService
-	OperationRecordService
-	DictionaryDetailService
+	audit.DataAccessLogService
+	dictionary.DictionaryService
+	settings.SystemConfigService
+	audit.OperationRecordService
+	dictionary.DictionaryDetailService
 	AuthorityBtnService
-	SysExportTemplateService
-	SysParamsService
-	SecurityConfigService
-	SysVersionService
-	SkillsService
+	data_exchange.SysExportTemplateService
+	settings.SysParamsService
+	settings.SecurityConfigService
+	settings.SysVersionService
+	skills.SkillsService
 	AutoCodePlugin   autoCodePlugin
 	AutoCodePackage  autoCodePackage
 	AutoCodeHistory  autoCodeHistory
 	AutoCodeTemplate autoCodeTemplate
-	SysErrorService
-	LoginLogService
-	ApiTokenService
-	TimedTaskService
-	LogViewerService
+	diagnostics.SysErrorService
+	audit.LoginLogService
+	identity.ApiTokenService
+	scheduler.TimedTaskService
+	diagnostics.LogViewerService
 	PermissionGroupService
 	AuthorityPermissionService
 }

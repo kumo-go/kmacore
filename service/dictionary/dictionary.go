@@ -1,4 +1,4 @@
-package system
+package dictionary
 
 import (
 	"context"
@@ -9,8 +9,7 @@ import (
 
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-go/kmacore/model/request"
-	"github.com/kumo-go/kmacore/model/system"
+	"github.com/kumo-go/kmacore/model/dictionary"
 	"gorm.io/gorm"
 )
 
@@ -24,9 +23,9 @@ type DictionaryService struct{}
 
 var DictionaryServiceApp = new(DictionaryService)
 
-func (dictionaryService *DictionaryService) CreateSysDictionary(ctx context.Context, sysDictionary system.SysDictionary) (system.SysDictionary, error) {
-	if (!errors.Is(global.KMA_DB.WithContext(ctx).First(&system.SysDictionary{}, "type = ?", sysDictionary.Type).Error, gorm.ErrRecordNotFound)) {
-		return system.SysDictionary{}, errors.New("存在相同的type，不允许创建")
+func (dictionaryService *DictionaryService) CreateSysDictionary(ctx context.Context, sysDictionary dictionary.SysDictionary) (dictionary.SysDictionary, error) {
+	if (!errors.Is(global.KMA_DB.WithContext(ctx).First(&dictionary.SysDictionary{}, "type = ?", sysDictionary.Type).Error, gorm.ErrRecordNotFound)) {
+		return dictionary.SysDictionary{}, errors.New("存在相同的type，不允许创建")
 	}
 	// Create 会把自增主键回写进 sysDictionary,直接返回创建后的实体(含 ID),免去调用方二次回查
 	err := global.KMA_DB.WithContext(ctx).Create(&sysDictionary).Error
@@ -39,7 +38,7 @@ func (dictionaryService *DictionaryService) CreateSysDictionary(ctx context.Cont
 //@param: sysDictionary model.SysDictionary
 //@return: err error
 
-func (dictionaryService *DictionaryService) DeleteSysDictionary(ctx context.Context, sysDictionary system.SysDictionary) (err error) {
+func (dictionaryService *DictionaryService) DeleteSysDictionary(ctx context.Context, sysDictionary dictionary.SysDictionary) (err error) {
 	err = global.KMA_DB.WithContext(ctx).Where("id = ?", sysDictionary.ID).Preload("SysDictionaryDetails").First(&sysDictionary).Error
 	if err != nil && errors.Is(err, gorm.ErrRecordNotFound) {
 		return errors.New("请不要搞事")
@@ -64,8 +63,8 @@ func (dictionaryService *DictionaryService) DeleteSysDictionary(ctx context.Cont
 //@param: sysDictionary *model.SysDictionary
 //@return: err error
 
-func (dictionaryService *DictionaryService) UpdateSysDictionary(ctx context.Context, sysDictionary *system.SysDictionary) (err error) {
-	var dict system.SysDictionary
+func (dictionaryService *DictionaryService) UpdateSysDictionary(ctx context.Context, sysDictionary *dictionary.SysDictionary) (err error) {
+	var dict dictionary.SysDictionary
 	sysDictionaryMap := map[string]interface{}{
 		"Name":     sysDictionary.Name,
 		"Type":     sysDictionary.Type,
@@ -79,7 +78,7 @@ func (dictionaryService *DictionaryService) UpdateSysDictionary(ctx context.Cont
 		return errors.New("查询字典数据失败")
 	}
 	if dict.Type != sysDictionary.Type {
-		if !errors.Is(global.KMA_DB.WithContext(ctx).First(&system.SysDictionary{}, "type = ?", sysDictionary.Type).Error, gorm.ErrRecordNotFound) {
+		if !errors.Is(global.KMA_DB.WithContext(ctx).First(&dictionary.SysDictionary{}, "type = ?", sysDictionary.Type).Error, gorm.ErrRecordNotFound) {
 			return errors.New("存在相同的type，不允许创建")
 		}
 	}
@@ -101,7 +100,7 @@ func (dictionaryService *DictionaryService) UpdateSysDictionary(ctx context.Cont
 //@param: Type string, Id uint
 //@return: err error, sysDictionary model.SysDictionary
 
-func (dictionaryService *DictionaryService) GetSysDictionary(ctx context.Context, Type string, Id uint, status *bool) (sysDictionary system.SysDictionary, err error) {
+func (dictionaryService *DictionaryService) GetSysDictionary(ctx context.Context, Type string, Id uint, status *bool) (sysDictionary dictionary.SysDictionary, err error) {
 	var flag = false
 	if status == nil {
 		flag = true
@@ -118,11 +117,11 @@ func (dictionaryService *DictionaryService) GetSysDictionary(ctx context.Context
 //@author: [SliverHorn](https://github.com/SliverHorn)
 //@function: GetSysDictionaryInfoList
 //@description: 分页获取字典列表
-//@param: info request.SysDictionarySearch
+//@param: info dictionary.SysDictionarySearch
 //@return: err error, list interface{}, total int64
 
-func (dictionaryService *DictionaryService) GetSysDictionaryInfoList(ctx context.Context, req request.SysDictionarySearch) (list interface{}, err error) {
-	var sysDictionarys []system.SysDictionary
+func (dictionaryService *DictionaryService) GetSysDictionaryInfoList(ctx context.Context, req dictionary.SysDictionarySearch) (list interface{}, err error) {
+	var sysDictionarys []dictionary.SysDictionary
 	query := global.KMA_DB.WithContext(ctx)
 	if req.Name != "" {
 		query = query.Where("name LIKE ? OR type LIKE ?", "%"+req.Name+"%", "%"+req.Name+"%")
@@ -137,9 +136,9 @@ func (dictionaryService *DictionaryService) GetSysDictionaryInfoList(ctx context
 //@description: 一次性返回字典列表及其字典项明细,避免调用方逐条拉取明细造成 N+1。
 //             明细不在 SQL 层按 status 过滤(按 sort 排序全量返回),是否包含禁用项交由调用方决定。
 //@param: name string
-//@return: list []system.SysDictionary, err error
+//@return: list []dictionary.SysDictionary, err error
 
-func (dictionaryService *DictionaryService) GetSysDictionaryListWithDetails(ctx context.Context, name string) (list []system.SysDictionary, err error) {
+func (dictionaryService *DictionaryService) GetSysDictionaryListWithDetails(ctx context.Context, name string) (list []dictionary.SysDictionary, err error) {
 	query := global.KMA_DB.WithContext(ctx)
 	if name != "" {
 		query = query.Where("name LIKE ? OR type LIKE ?", "%"+name+"%", "%"+name+"%")
@@ -157,7 +156,7 @@ func (dictionaryService *DictionaryService) checkCircularReference(ctx context.C
 	}
 
 	// 递归检查父级链条
-	var parent system.SysDictionary
+	var parent dictionary.SysDictionary
 	err := global.KMA_DB.WithContext(ctx).Where("id = ?", parentID).First(&parent).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -181,7 +180,7 @@ func (dictionaryService *DictionaryService) checkCircularReference(ctx context.C
 //@return: exportData map[string]interface{}, err error
 
 func (dictionaryService *DictionaryService) ExportSysDictionary(ctx context.Context, id uint) (exportData map[string]interface{}, err error) {
-	var dictionary system.SysDictionary
+	var dictionary dictionary.SysDictionary
 	// 查询字典及其所有详情
 	err = global.KMA_DB.WithContext(ctx).Where("id = ?", id).Preload("SysDictionaryDetails", func(db *gorm.DB) *gorm.DB {
 		return db.Order("sort")
@@ -222,7 +221,7 @@ func (dictionaryService *DictionaryService) ExportSysDictionary(ctx context.Cont
 // importDictionaryNode 表示导入过程中的一个字典详情节点。
 // key 用于关联父子关系：带原始 ID 的节点用 "id:<n>"，嵌套结构中无 ID 的节点用 "seq:<n>"。
 type importDictionaryNode struct {
-	detail      system.SysDictionaryDetail
+	detail      dictionary.SysDictionaryDetail
 	key         string
 	parentKey   string
 	parentIndex int
@@ -241,10 +240,10 @@ func importDictionaryNodeKey(id uint, index int) string {
 
 // collectImportDictionaryNodes 把平铺（带 parentID）和嵌套（children）两种导入格式
 // 统一展开成节点列表，展开顺序保证父节点一定排在子节点之前。
-func collectImportDictionaryNodes(details []system.SysDictionaryDetail) []importDictionaryNode {
+func collectImportDictionaryNodes(details []dictionary.SysDictionaryDetail) []importDictionaryNode {
 	nodes := make([]importDictionaryNode, 0, len(details))
-	var walk func(items []system.SysDictionaryDetail, parentKey string)
-	walk = func(items []system.SysDictionaryDetail, parentKey string) {
+	var walk func(items []dictionary.SysDictionaryDetail, parentKey string)
+	walk = func(items []dictionary.SysDictionaryDetail, parentKey string) {
 		for _, item := range items {
 			key := importDictionaryNodeKey(item.ID, len(nodes))
 			nodeParentKey := parentKey
@@ -324,7 +323,7 @@ func resolveImportDictionaryNode(nodes []importDictionaryNode, index int, visiti
 // @return: err error
 func (dictionaryService *DictionaryService) ImportSysDictionary(ctx context.Context, jsonStr string) error {
 	// 直接解析到 SysDictionary 结构体
-	var importData system.SysDictionary
+	var importData dictionary.SysDictionary
 	if err := json.Unmarshal([]byte(jsonStr), &importData); err != nil {
 		return errors.New("JSON 格式错误: " + err.Error())
 	}
@@ -338,12 +337,12 @@ func (dictionaryService *DictionaryService) ImportSysDictionary(ctx context.Cont
 	}
 
 	// 检查字典类型是否已存在
-	if !errors.Is(global.KMA_DB.WithContext(ctx).First(&system.SysDictionary{}, "type = ?", importData.Type).Error, gorm.ErrRecordNotFound) {
+	if !errors.Is(global.KMA_DB.WithContext(ctx).First(&dictionary.SysDictionary{}, "type = ?", importData.Type).Error, gorm.ErrRecordNotFound) {
 		return errors.New("存在相同的type，不允许导入")
 	}
 
 	// 创建字典（清空导入数据的ID和时间戳）
-	dictionary := system.SysDictionary{
+	dictionary := dictionary.SysDictionary{
 		Name:   importData.Name,
 		Type:   importData.Type,
 		Status: importData.Status,
@@ -366,7 +365,7 @@ func (dictionaryService *DictionaryService) ImportSysDictionary(ctx context.Cont
 			if strings.TrimSpace(detail.Label) == "" || strings.TrimSpace(detail.Value) == "" {
 				continue
 			}
-			detailRecord := system.SysDictionaryDetail{
+			detailRecord := dictionary.SysDictionaryDetail{
 				Label:           detail.Label,
 				Value:           detail.Value,
 				Extend:          detail.Extend,
@@ -397,7 +396,7 @@ func (dictionaryService *DictionaryService) ImportSysDictionary(ctx context.Cont
 			if node.newID == 0 || node.parentIndex < 0 {
 				continue
 			}
-			if err := tx.Model(&system.SysDictionaryDetail{}).
+			if err := tx.Model(&dictionary.SysDictionaryDetail{}).
 				Where("id = ?", node.newID).
 				Updates(map[string]interface{}{
 					"parent_id": nodes[node.parentIndex].newID,

@@ -3,8 +3,8 @@ package media
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	"github.com/kumo-group/kmadmin/model/media"
+	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/media"
 )
 
 type AttachmentCategoryApi struct{}

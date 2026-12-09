@@ -5,10 +5,10 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	systemReq "github.com/kumo-group/kmadmin/model/request"
-	systemRes "github.com/kumo-group/kmadmin/model/response"
-	systemService "github.com/kumo-group/kmadmin/service/system"
+	"github.com/kumo-go/kmacore/model/common"
+	systemReq "github.com/kumo-go/kmacore/model/request"
+	systemRes "github.com/kumo-go/kmacore/model/response"
+	systemService "github.com/kumo-go/kmacore/service/system"
 )
 
 type LogViewerApi struct{}

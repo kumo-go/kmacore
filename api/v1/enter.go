@@ -1,9 +1,9 @@
 package v1
 
 import (
-	"github.com/kumo-group/kmadmin/api/v1/example"
-	"github.com/kumo-group/kmadmin/api/v1/media"
-	"github.com/kumo-group/kmadmin/api/v1/system"
+	"github.com/kumo-go/kmacore/api/v1/example"
+	"github.com/kumo-go/kmacore/api/v1/media"
+	"github.com/kumo-go/kmacore/api/v1/system"
 )
 
 var ApiGroupApp = new(ApiGroup)

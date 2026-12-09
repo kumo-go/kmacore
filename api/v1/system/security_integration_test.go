@@ -8,11 +8,11 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/kumo-group/kmadmin/internal/testutil"
-	"github.com/kumo-group/kmadmin/middleware"
-	systemReq "github.com/kumo-group/kmadmin/model/request"
-	sysModel "github.com/kumo-group/kmadmin/model/system"
-	systemService "github.com/kumo-group/kmadmin/service/system"
+	"github.com/kumo-go/kmacore/internal/testutil"
+	"github.com/kumo-go/kmacore/middleware"
+	systemReq "github.com/kumo-go/kmacore/model/request"
+	sysModel "github.com/kumo-go/kmacore/model/system"
+	systemService "github.com/kumo-go/kmacore/service/system"
 )
 
 func TestAccountLockFlow(t *testing.T) {

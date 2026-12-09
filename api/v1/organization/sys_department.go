@@ -3,9 +3,9 @@ package organization
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	systemReq "github.com/kumo-group/kmadmin/model/request"
-	"github.com/kumo-group/kmadmin/model/system"
+	"github.com/kumo-go/kmacore/model/common"
+	systemReq "github.com/kumo-go/kmacore/model/request"
+	"github.com/kumo-go/kmacore/model/system"
 )
 
 type SysDepartmentApi struct{}

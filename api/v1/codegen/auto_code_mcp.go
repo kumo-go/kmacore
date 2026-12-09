@@ -6,10 +6,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/logger"
-	mcpTool "github.com/kumo-group/kmadmin/mcp"
-	"github.com/kumo-group/kmadmin/mcp/client"
-	"github.com/kumo-group/kmadmin/model/common"
-	"github.com/kumo-group/kmadmin/model/request"
+	mcpTool "github.com/kumo-go/kmacore/mcp"
+	"github.com/kumo-go/kmacore/mcp/client"
+	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/request"
 	"github.com/mark3labs/mcp-go/mcp"
 )
 

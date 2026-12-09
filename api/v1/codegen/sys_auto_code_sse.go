@@ -12,7 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/goccy/go-json"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
+	"github.com/kumo-go/kmacore/model/common"
 )
 
 // LLMAutoSSE

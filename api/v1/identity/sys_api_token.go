@@ -3,9 +3,9 @@ package identity
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	sysReq "github.com/kumo-group/kmadmin/model/request"
-	"github.com/kumo-group/kmadmin/model/system"
+	"github.com/kumo-go/kmacore/model/common"
+	sysReq "github.com/kumo-go/kmacore/model/request"
+	"github.com/kumo-go/kmacore/model/system"
 )
 
 type ApiTokenApi struct{}

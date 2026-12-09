@@ -8,10 +8,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	"github.com/kumo-group/kmadmin/model/request"
-	systemRes "github.com/kumo-group/kmadmin/model/response"
-	"github.com/kumo-group/kmadmin/plugin/plugin-tool/utils"
+	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/request"
+	systemRes "github.com/kumo-go/kmacore/model/response"
+	"github.com/kumo-go/kmacore/plugin/plugin-tool/utils"
 )
 
 type AutoCodePluginApi struct{}

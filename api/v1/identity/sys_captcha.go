@@ -7,9 +7,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	systemRes "github.com/kumo-group/kmadmin/model/response"
-	"github.com/kumo-group/kmadmin/utils/captcha"
+	"github.com/kumo-go/kmacore/model/common"
+	systemRes "github.com/kumo-go/kmacore/model/response"
+	"github.com/kumo-go/kmacore/utils/captcha"
 	"github.com/mojocn/base64Captcha"
 )
 

@@ -3,10 +3,9 @@ package settings
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/logger"
+	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/settings"
 	"github.com/kumo-go/kutils/eventutil"
-	"github.com/kumo-group/kmadmin/model/common"
-	systemRes "github.com/kumo-group/kmadmin/model/response"
-	"github.com/kumo-group/kmadmin/model/system"
 )
 
 type SystemApi struct{}
@@ -25,7 +24,7 @@ func (s *SystemApi) GetSystemConfig(c *gin.Context) {
 		common.FailWithMessage("获取失败", c)
 		return
 	}
-	common.OkWithDetailed(systemRes.SysConfigResponse{Config: config}, "获取成功", c)
+	common.OkWithDetailed(settings.SysConfigResponse{Config: config}, "获取成功", c)
 }
 
 // SetSystemConfig
@@ -37,7 +36,7 @@ func (s *SystemApi) GetSystemConfig(c *gin.Context) {
 // @Success   200   {object}  common.Response{data=string}  "设置配置文件内容"
 // @Router    /system/setSystemConfig [post]
 func (s *SystemApi) SetSystemConfig(c *gin.Context) {
-	var sys system.System
+	var sys settings.System
 	err := c.ShouldBindJSON(&sys)
 	if err != nil {
 		common.FailWithMessage(err.Error(), c)

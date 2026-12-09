@@ -3,9 +3,8 @@ package settings
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	systemReq "github.com/kumo-group/kmadmin/model/request"
-	"github.com/kumo-group/kmadmin/model/system"
+	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/settings"
 )
 
 type SysParamsApi struct{}
@@ -16,11 +15,11 @@ type SysParamsApi struct{}
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
-// @Param data body system.SysParams true "创建参数"
+// @Param data body settings.SysParams true "创建参数"
 // @Success 200 {object} common.Response{msg=string} "创建成功"
 // @Router /sysParams/createSysParams [post]
 func (sysParamsApi *SysParamsApi) CreateSysParams(c *gin.Context) {
-	var sysParams system.SysParams
+	var sysParams settings.SysParams
 	err := c.ShouldBindJSON(&sysParams)
 	if err != nil {
 		common.FailWithMessage(err.Error(), c)
@@ -41,7 +40,7 @@ func (sysParamsApi *SysParamsApi) CreateSysParams(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
-// @Param data body system.SysParams true "删除参数"
+// @Param data body settings.SysParams true "删除参数"
 // @Success 200 {object} common.Response{msg=string} "删除成功"
 // @Router /sysParams/deleteSysParams [delete]
 func (sysParamsApi *SysParamsApi) DeleteSysParams(c *gin.Context) {
@@ -80,11 +79,11 @@ func (sysParamsApi *SysParamsApi) DeleteSysParamsByIds(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
-// @Param data body system.SysParams true "更新参数"
+// @Param data body settings.SysParams true "更新参数"
 // @Success 200 {object} common.Response{msg=string} "更新成功"
 // @Router /sysParams/updateSysParams [put]
 func (sysParamsApi *SysParamsApi) UpdateSysParams(c *gin.Context) {
-	var sysParams system.SysParams
+	var sysParams settings.SysParams
 	err := c.ShouldBindJSON(&sysParams)
 	if err != nil {
 		common.FailWithMessage(err.Error(), c)
@@ -105,8 +104,8 @@ func (sysParamsApi *SysParamsApi) UpdateSysParams(c *gin.Context) {
 // @Security ApiKeyAuth
 // @accept application/json
 // @Produce application/json
-// @Param data query system.SysParams true "用id查询参数"
-// @Success 200 {object} common.Response{data=system.SysParams,msg=string} "查询成功"
+// @Param data query settings.SysParams true "用id查询参数"
+// @Success 200 {object} common.Response{data=settings.SysParams,msg=string} "查询成功"
 // @Router /sysParams/findSysParams [get]
 func (sysParamsApi *SysParamsApi) FindSysParams(c *gin.Context) {
 	ID := c.Query("ID")
@@ -156,7 +155,7 @@ func (sysParamsApi *SysParamsApi) GetSysParamsList(c *gin.Context) {
 // @accept application/json
 // @Produce application/json
 // @Param key query string true "key"
-// @Success 200 {object} common.Response{data=system.SysParams,msg=string} "获取成功"
+// @Success 200 {object} common.Response{data=settings.SysParams,msg=string} "获取成功"
 // @Router /sysParams/getSysParam [get]
 func (sysParamsApi *SysParamsApi) GetSysParam(c *gin.Context) {
 	k := c.Query("key")

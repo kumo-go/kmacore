@@ -3,8 +3,8 @@ package audit
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	systemReq "github.com/kumo-group/kmadmin/model/request"
+	"github.com/kumo-go/kmacore/model/audit"
+	"github.com/kumo-go/kmacore/model/common"
 )
 
 type SysDataAccessLogApi struct{}
@@ -19,7 +19,7 @@ type SysDataAccessLogApi struct{}
 // @Success   200   {object}  common.Response{data=common.PageResult{list=[]system.SysDataAccessLog},msg=string}  "分页获取数据权限审计日志"
 // @Router    /dataAccessLog/getDataAccessLogList [post]
 func (a *SysDataAccessLogApi) GetDataAccessLogList(c *gin.Context) {
-	var search systemReq.SysDataAccessLogSearch
+	var search audit.SysDataAccessLogSearch
 	if err := c.ShouldBindJSON(&search); err != nil {
 		common.FailWithMessage(err.Error(), c)
 		return

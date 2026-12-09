@@ -1,6 +1,6 @@
 package media
 
-import "github.com/kumo-group/kmadmin/service"
+import "github.com/kumo-go/kmacore/service"
 
 type ApiGroup struct {
 	AttachmentCategoryApi

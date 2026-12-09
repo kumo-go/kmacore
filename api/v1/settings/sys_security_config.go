@@ -3,8 +3,8 @@ package settings
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	"github.com/kumo-group/kmadmin/model/system"
+	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/settings"
 )
 
 type SecurityConfigApi struct{}
@@ -33,11 +33,11 @@ func (s *SecurityConfigApi) GetSecurityConfig(c *gin.Context) {
 // @Security  ApiKeyAuth
 // @accept    application/json
 // @Produce   application/json
-// @Param     data  body      system.SysSecurityConfig                                     true  "安全配置"
-// @Success   200   {object}  common.Response{data=system.SysSecurityConfig,msg=string}  "设置安全配置"
+// @Param     data  body      settings.SysSecurityConfig                                     true  "安全配置"
+// @Success   200   {object}  common.Response{data=settings.SysSecurityConfig,msg=string}  "设置安全配置"
 // @Router    /securityConfig/setSecurityConfig [post]
 func (s *SecurityConfigApi) SetSecurityConfig(c *gin.Context) {
-	var cfg system.SysSecurityConfig
+	var cfg settings.SysSecurityConfig
 	if err := c.ShouldBindJSON(&cfg); err != nil {
 		common.FailWithMessage(err.Error(), c)
 		return

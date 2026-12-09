@@ -3,8 +3,8 @@ package database
 import (
 	"github.com/kumo-go/kmacore/global"
 	"github.com/kumo-go/kmacore/logger"
-	"github.com/kumo-group/kmadmin/model/common"
-	"github.com/kumo-group/kmadmin/model/request"
+	"github.com/kumo-go/kmacore/model/common"
+	"github.com/kumo-go/kmacore/model/request"
 
 	"github.com/gin-gonic/gin"
 )
